@@ -36,5 +36,5 @@ export const settings = {
     { text: 'الأسعار معقولة والكمية كويسة. الطلب من الموقع كان سهل جدا.', name: 'زبون تجريبي ٢' },
     { text: 'أحلى كبدة جربتها في أم درمان.', name: 'زبون تجريبي ٣' },
   ],
-  colors: { card: '#ffffff', hot: '#c8402f', gold: '#ffc21a', brand: '#8b1e3f', dark: '#1a1a1a', soft: '#fdf3e8', pink: '#fde3e6', mint: '#eaf7ee', bg: '#ffffff' },
+  colors: { card: '#fffdf8', hot: '#bd4b2e', gold: '#e9b949', brand: '#a83b25', dark: '#211b17', soft: '#eee5d8', pink: '#f1e3d9', mint: '#e9e3d6', bg: '#f7f3eb' },
 }
