@@ -1,0 +1,196 @@
+import {useState,useMemo,useEffect} from 'react'
+import {settings as S} from './settings'
+import {categories,items,applyMenu} from './menu'
+import {online,DEMO_KEY,demoRatings,loyalty,REWARD_EVERY,loadAll,placeOrder,getOrder,ERR} from './api'
+import Landing from './Landing'
+import Photo from './Photo'
+import Deal from './Deal'
+import Rate from './Rate'
+import MapPin from './MapPin'
+import {calcFee} from './delivery'
+const fmt=n=>n.toLocaleString('ar-EG')+' '+S.currency
+const KEY='kahin_customer'
+// الساعة بتوقيت السودان مهما كانت ساعة الجهاز
+const isOpen=()=>{const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'numeric',hourCycle:'h23',timeZone:'Africa/Khartoum'}).format(new Date())),o=S.openHour,c=S.closeHour
+  return !S.forceClosed&&(o<c?h>=o&&h<c:h>=o||h<c)}
+const OKEY='kahin_orders'
+const loadOrders=()=>{try{return JSON.parse(localStorage.getItem(OKEY)||'[]')}catch{return[]}}
+const saveOrders=o=>{try{localStorage.setItem(OKEY,JSON.stringify(o.slice(0,20)))}catch{}}
+const MAP={new:0,confirmed:1,preparing:1,out_for_delivery:2,delivered:3}
+const STEPS=['استلمنا طلبك','نجهّز طلبك','في الطريق ليك','وصل طلبك']
+const NOTE=['الكاشير حيتصل بيك لتأكيد الطلب.','المطبخ بجهّز أكلك الحين.','المندوب خرج بطلبك. جهّز الكاش.','بالهناء والعافية! شكرا لطلبك.']
+const PSTEPS=['استلمنا طلبك','نجهّز طلبك','جاهز للاستلام','استلمته']
+const PNOTE=['المطعم حيتصل بيك لتأكيد الطلب.','المطبخ بجهّز أكلك الحين.','طلبك جاهز، تعال استلمه.','بالهناء والعافية! شكرا لطلبك.']
+const keyOf=(id,opts=[])=>JSON.stringify([id,[...opts].sort()])
+const hour12=h=>(h%12||12).toLocaleString('ar-EG')+(h<12?' صباحا':' مساء')
+
+export function Header({onOrder,onHome}){return <header className="top">
+  <button className="brand" onClick={onHome}><span className="logo"><img src={S.logo} alt=""/></span><b>{S.name}</b></button>
+  <button className="pill" onClick={onOrder}>اطلب الآن</button>
+</header>}
+
+export default function App(){
+  const [cart,setCart]=useState({}),[notes,setNotes]=useState({})
+  const [view,setView]=useState('home'),[cat,setCat]=useState(categories[0].id)
+  const [mode,setMode]=useState('delivery'),[pick,setPick]=useState(null)
+  const [sheet,setSheet]=useState(false),[order,setOrder]=useState(null),[q,setQ]=useState('')
+  const [dbOpen,setDbOpen]=useState(null),[ver,bump]=useState(0)
+  const open=dbOpen!==false&&isOpen()
+  useEffect(()=>{let alive=true
+    const load=()=>loadAll().then(({cats,its,st})=>{if(!alive)return;applyMenu(cats,its,st);S.restaurant={lat:st.lat,lng:st.lng}
+      if(st.delivery_method){S.delivery.method=st.delivery_method;S.delivery.zones=st.zones}
+      if(st.open_hour!=null){S.openHour=st.open_hour;S.closeHour=st.close_hour}
+      Object.assign(S.delivery,{base:+st.delivery_base,perKm:+st.delivery_per_km,maxKm:+st.delivery_max_km});setDbOpen(st.is_open);setCat(c=>categories.some(x=>x.id===c)?c:categories[0]?.id);bump(x=>x+1)}).catch(()=>{})
+    load();const t=setInterval(load,60000);const sync=e=>{if(e.key===DEMO_KEY)load()};addEventListener('storage',sync)
+    return()=>{alive=false;clearInterval(t);removeEventListener('storage',sync)}},[])
+  const [orders,setOrders]=useState(loadOrders)
+  useEffect(()=>{const sync=e=>{if(e.key===OKEY)setOrders(loadOrders())};addEventListener('storage',sync);return()=>removeEventListener('storage',sync)},[])
+  useEffect(()=>{const m=location.hash.match(/^#order-(\d+)/);if(m){const o=orders.find(x=>x.id===+m[1]);if(o){setOrder(o);setView('status')}}},[])
+  useEffect(()=>{const m=location.hash.match(/^#order-([0-9a-f-]{36})$/i);if(!m||!online)return
+    getOrder(m[1]).then(r=>{if(!r)return;const o={id:r.id,token:m[1],status:MAP[r.status]??0,pickup:r.pickup,rated:r.rated,cancelled:r.status==='cancelled',at:Date.parse(r.created_at),name:r.name,fee:r.fee,total:r.total,items:r.items}
+      setOrders(p=>p.some(x=>x.id===o.id)?p:[o,...p]);setOrder(o);setView('status')}).catch(()=>{})},[])
+  useEffect(()=>{if(view!=='status'||!online||!order?.token)return
+    const tick=()=>getOrder(order.token).then(r=>{if(!r)return;setOrders(p=>{const all=p.map(o=>o.id===order.id?{...o,status:MAP[r.status]??o.status,rated:r.rated,cancelled:r.status==='cancelled'}:o);saveOrders(all);return all})}).catch(()=>{})
+    tick();const t=setInterval(tick,10000);return()=>clearInterval(t)},[view,order?.token])
+  useEffect(()=>{try{if(view==='status'&&order)history.replaceState(null,'','#order-'+(order.token||order.id));else if(location.hash.startsWith('#order-'))history.replaceState(null,'',location.pathname+location.search)}catch{}},[view,order])
+  useEffect(()=>{window.scrollTo(0,0)},[view])
+  const lines=useMemo(()=>Object.entries(cart).flatMap(([key,q])=>{const [id,names]=JSON.parse(key),i=items.find(x=>x.id===id);if(!i)return[]
+    const ch=(i.options||[]).filter(o=>names.includes(o.name)),opts=ch.map(o=>o.name)
+    return [{...i,key,q,opts,name:i.name+(opts.length?` (${opts.join('، ')})`:''),price:i.price+ch.reduce((a,o)=>a+Number(o.price),0),note:(notes[key]||'').trim()}]}),[cart,notes,ver])
+  const count=lines.reduce((a,l)=>a+l.q,0), sub=lines.reduce((a,l)=>a+l.q*l.price,0)
+  const add=(id,d=1)=>setCart(c=>{const n=(c[id]||0)+d,r={...c};n>0?r[id]=n:delete r[id];return r})
+  const go=id=>{setCat(id);document.getElementById('c-'+id)?.scrollIntoView({behavior:'smooth',block:'start'})}
+  const home=()=>setView('home')
+  const place=async o=>{const its=lines.map(l=>({id:l.id,q:l.q,note:l.note,name:l.name,price:l.price,opts:l.opts}));let n={...o,status:0,at:Date.now(),items:its}
+    if(online){const r=await placeOrder({name:o.name,phone:o.phone,address_note:o.addr,notes:o.note,pickup:o.pickup,lat:o.loc?.lat,lng:o.loc?.lng,items:its.map(({id,q,note,opts})=>({id,q,note,opts}))})
+      n={...n,id:r.id,token:r.token,fee:r.fee,total:r.total}}
+    const all=[n,...orders];setOrders(all);saveOrders(all);setOrder(n);setCart({});setNotes({});setView('status')}
+  const advance=id=>{const all=orders.map(o=>o.id===id?{...o,status:Math.min(3,o.status+1)}:o);setOrders(all);saveOrders(all)}
+  const reorder=o=>{const c={},n={};o.items.forEach(l=>{const it=items.find(i=>i.id===l.id),want=l.opts||[];if(!it||it.soldOut)return
+    const have=(it.options||[]).filter(x=>want.includes(x.name));if(have.length!==want.length||((it.options||[]).some(x=>x.size)&&!have.some(x=>x.size)))return
+    const k=keyOf(it.id,want);c[k]=l.q;if(l.note)n[k]=l.note});setCart(c);setNotes(n);setView('menu');setSheet(true)}
+  const last=orders[0], cur=order&&orders.find(o=>o.id===order.id)
+
+  const deal=items.find(i=>i.deal&&!i.soldOut)
+  // صنف ليه خيارات يفتح نافذة الاختيار، غير كده ينضاف طوالي
+  const addItem=i=>i.options?.length?setPick(i):add(keyOf(i.id))
+  const picker=pick&&<Picker item={pick} fmt={fmt} onClose={()=>setPick(null)} onAdd={opts=>{add(keyOf(pick.id,opts));setPick(null)}}/>
+  if(view==='home')return <Landing go={(v,m)=>{if(m)setMode(m);setView(v)}}/>
+  if(view==='status'&&cur)return <Status o={cur} onHome={home} onMenu={()=>setView('menu')} onReorder={()=>reorder(cur)} advance={()=>advance(cur.id)}/>
+  if(view==='checkout')return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={open} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
+
+  const term=q.trim()
+  const found=term?items.filter(i=>(i.name+i.desc).includes(term)):[]
+  const card=i=>{const out=i.soldOut,dis=out||!open
+    return <article key={i.id} className={'item'+(out?' out':'')}>
+      <div className="pic" aria-hidden><Photo item={i}/>
+        {i.popular&&!out&&<span className="tag">🔥 الأكثر طلبا</span>}{out&&<span className="soldtag">نفد</span>}</div>
+      <div className="info"><h3>{i.name}</h3><p>{i.desc}</p>
+        <div className="row"><b>{fmt(i.price)}</b>
+          {cart[keyOf(i.id)]&&!i.options?.length?<Stepper q={cart[keyOf(i.id)]} add={d=>add(keyOf(i.id),d)}/>
+            :<button className="add" disabled={dis} onClick={()=>addItem(i)}>{out?'نفد':open?(i.options?.length?'اختار':'أضف'):'مقفول'}</button>}
+        </div></div></article>}
+
+  return <>
+    <Header onOrder={()=>go(categories[0].id)} onHome={home}/>
+    {!open&&<div className="closed" role="status">المطعم مقفول الحين. نفتح يوميا الساعة {hour12(S.openHour)}.</div>}
+    {last&&<div className="lastorder"><div><b>طلبك الأخير #{last.id.toLocaleString('ar-EG')}</b><small>{(last.pickup?PSTEPS:STEPS)[last.status]}</small></div>
+      <div><button className="ghost sm" onClick={()=>{setOrder(last);setView('status')}}>تابع</button><button className="ghost sm" onClick={()=>reorder(last)}>اطلب تاني</button></div></div>}
+    {deal&&<Deal item={deal} fmt={fmt} action={open?'أضف للسلة':'مقفول'} disabled={!open} onClick={()=>addItem(deal)}/>}
+    <div className="searchbar"><input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="دوّر على وجبة…" aria-label="بحث"/></div>
+    {!term&&<nav className="tabs">{categories.map(c=><button key={c.id} className={cat===c.id?'on':''} onClick={()=>go(c.id)}>{c.name}</button>)}</nav>}
+    <main>
+      {term?<section className="cat"><h2>نتائج البحث</h2>
+        {found.length?<div className="grid">{found.map(card)}</div>:<div className="empty"><span>🔎</span><p>ما لقينا “{term}” في المنيو.</p><button className="ghost" onClick={()=>setQ('')}>رجوع للمنيو</button></div>}</section>
+      :categories.map(c=><section key={c.id} id={'c-'+c.id} className="cat"><h2>{c.name}</h2>
+        <div className="grid">{items.filter(i=>i.cat===c.id).map(card)}</div></section>)}
+    </main>
+    <footer className="foot">{S.name} · للاستفسار {S.phone}</footer>
+    <a className="wa" href={`https://wa.me/${S.whatsapp}?text=${encodeURIComponent('السلام عليكم، عندي استفسار')}`} target="_blank" rel="noreferrer" aria-label="واتساب">واتساب</a>
+    <button className={'bar'+(count?'':' idle')} onClick={()=>setSheet(true)}><span>{count?`السلة (${count.toLocaleString('ar-EG')})`:'السلة فاضية'}</span>{count>0&&<b>{fmt(sub)}</b>}</button>
+    {sheet&&<div className="veil" onClick={()=>setSheet(false)}><div className="sheet" onClick={e=>e.stopPropagation()}>
+      <h2>سلتك</h2>
+      {!count?<div className="empty"><span>🛒</span><p>سلتك فاضية. اختار وجبتك وضيفها.</p><button className="cta" onClick={()=>setSheet(false)}>تصفّح المنيو</button></div>:<>
+        {lines.map(l=><div key={l.key} className="lw"><div className="line"><span>{l.name}</span><Stepper q={l.q} add={d=>add(l.key,d)}/><b>{fmt(l.q*l.price)}</b></div>
+          <input className="note" value={notes[l.key]||''} onChange={e=>setNotes({...notes,[l.key]:e.target.value})} placeholder="ملاحظة (مثلا: بدون بصل)" maxLength={80}/></div>)}
+        <div className="sum"><span>الطلبات</span><b>{fmt(sub)}</b></div>
+        <div className="sum"><span>التوصيل</span><b>{mode==='pickup'?'استلام من المطعم':'حسب موقعك'}</b></div>
+        <div className="sum tot"><span>الإجمالي بدون التوصيل</span><b>{fmt(sub)}</b></div>
+        <button className="cta" disabled={!open} onClick={()=>{setSheet(false);setView('checkout')}}>{open?'إتمام الطلب':'المطعم مقفول الحين'}</button></>}
+    </div></div>}
+    {picker}
+  </>
+}
+
+function Picker({item,fmt,onAdd,onClose}){
+  const sizes=item.options.filter(o=>o.size),extras=item.options.filter(o=>!o.size)
+  const [size,setSize]=useState(sizes[0]?.name),[on,setOn]=useState([])
+  const chosen=[...(size?[size]:[]),...on],total=item.price+item.options.filter(o=>chosen.includes(o.name)).reduce((a,o)=>a+Number(o.price),0)
+  const row=(o,input)=><label key={o.name} className="opt">{input}<span>{o.name}</span>{Number(o.price)>0&&<b>+{fmt(Number(o.price))}</b>}</label>
+  return <div className="veil" onClick={onClose}><div className="sheet" onClick={e=>e.stopPropagation()}>
+    <h2>{item.name}</h2>
+    {sizes.map(o=>row(o,<input type="radio" name="size" checked={size===o.name} onChange={()=>setSize(o.name)}/>))}
+    {extras.map(o=>row(o,<input type="checkbox" checked={on.includes(o.name)} onChange={e=>setOn(e.target.checked?[...on,o.name]:on.filter(x=>x!==o.name))}/>))}
+    <button className="cta" onClick={()=>onAdd(chosen)}>أضف للسلة · {fmt(total)}</button>
+  </div></div>
+}
+
+function Stepper({q,add}){return <div className="step"><button onClick={()=>add(1)} aria-label="زيادة">+</button><span>{q.toLocaleString('ar-EG')}</span><button onClick={()=>add(-1)} aria-label="نقصان">−</button></div>}
+
+function Checkout({mode,setMode,lines,sub,open,onBack,onSend,onHome}){
+  const pickup=mode==='pickup'
+  const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}})()
+  const [f,setF]=useState({name:saved?.name||'',phone:saved?.phone||'',addr:saved?.addr||'',note:''})
+  const [loc,setLoc]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState('')
+  const set=k=>e=>setF({...f,[k]:e.target.value})
+  const [points,setPoints]=useState(null), phone=f.phone.replace(/\s/g,'')
+  useEffect(()=>{setPoints(null);if(!/^\+?\d{9,14}$/.test(phone))return;let alive=true
+    const t=setTimeout(()=>loyalty(phone).then(n=>alive&&setPoints(n)).catch(()=>{}),600);return()=>{alive=false;clearTimeout(t)}},[phone])
+  const fee=pickup?{ok:true,fee:0}:loc?calcFee(loc):null, feeOk=fee?.ok, total=sub+(feeOk?fee.fee:0)
+  const ok=!busy&&open&&f.name.trim()&&/^\+?\d{9,14}$/.test(f.phone.replace(/\s/g,''))&&feeOk
+  const send=async()=>{try{localStorage.setItem(KEY,JSON.stringify({name:f.name,phone:f.phone,addr:f.addr}))}catch{}
+    setBusy(true);setErr('')
+    try{await onSend({id:Math.floor(1000+Math.random()*9000),...f,pickup,loc:pickup?null:loc,fee:fee.fee,total})}
+    catch(e){setErr(ERR[e.message]||'ما قدرنا نرسل الطلب. اتأكد من النت وجرّب تاني.');setBusy(false)}}
+  return <><Header onOrder={onBack} onHome={onHome}/><div className="page">
+    <button className="back" onClick={onBack}>رجوع للمنيو</button>
+    <h1 className="ph">إتمام الطلب</h1>
+    <div className="box"><h2>بياناتك</h2>
+      <label>الاسم<input value={f.name} onChange={set('name')} autoComplete="name"/></label>
+      <label>رقم الهاتف<input value={f.phone} onChange={set('phone')} inputMode="tel" dir="ltr" placeholder="09XXXXXXXX" autoComplete="tel"/></label>
+      {points>0&&<p className="hint ok">🎁 عندك {points.toLocaleString('ar-EG')} {points>10||points<3?'طلب':'طلبات'}. كل {REWARD_EVERY.toLocaleString('ar-EG')} طلبات ليك هدية.</p>}
+      {saved&&<p className="hint ok">رجّعنا بياناتك من المرة الفاتت.</p>}</div>
+    <div className="modepick">{[['delivery','🛵 توصيل'],['pickup','🛍️ استلام']].map(([k,n])=><button key={k} className={mode===k?'on':''} onClick={()=>{setMode(k);setLoc(null)}}>{n}</button>)}</div>
+    <div className="box">{pickup?<><h2>استلام من المطعم</h2><p>{S.address}</p></>:<><h2>موقع التوصيل</h2>
+      <MapPin onChange={setLoc}/>
+      {!pickup&&loc&&(feeOk?<p className="feebox ok">✓ نوصّل لموقعك. رسوم التوصيل <b>{fmt(fee.fee)}</b>{fee.km!=null&&<> ({fee.km.toLocaleString('ar-EG',{maximumFractionDigits:1})} كم)</>}{fee.zone&&<> · {fee.zone}</>}</p>
+        :<p className="feebox bad">نعتذر، ما بنوصّل للمكان ده. حرّك الدبوس لمكان داخل منطقة التوصيل (الدائرة على الخريطة).</p>)}
+      <label>وصف المكان (اختياري)<textarea rows="2" value={f.addr} onChange={set('addr')} placeholder="مثال: الكدرو، جنب المحطة، بيت أخضر"/></label></>}
+      <label>ملاحظات للطلب (اختياري)<input value={f.note} onChange={set('note')}/></label></div>
+    <div className="box"><h2>طلبك</h2>
+      {lines.map(l=><div key={l.key} className="sum"><span>{l.q.toLocaleString('ar-EG')} × {l.name}{l.note&&<small className="ln"> ({l.note})</small>}</span><b>{fmt(l.q*l.price)}</b></div>)}
+      {!pickup&&<div className="sum"><span>التوصيل</span><b>{feeOk?fmt(fee.fee):'بعد تحديد موقعك'}</b></div>}
+      <div className="sum tot"><span>الإجمالي عند الاستلام</span><b>{fmt(total)}</b></div></div>
+    <button className="cta" disabled={!ok} onClick={send}>{busy?'جاري الإرسال…':open?'أرسل الطلب':'المطعم مقفول الحين'}</button>
+    {err&&<p className="feebox bad">{err}</p>}
+    {open&&!ok&&!busy&&<p className="hint c">{pickup?'اكتب اسمك ورقمك.':'اكتب اسمك ورقمك وحدّد موقعك على الخريطة.'}</p>}
+  </div></>
+}
+
+function Status({o,onHome,onMenu,onReorder,advance}){
+  const t=new Date(o.at).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})
+  const st=i=>(i<o.status||o.status===3)?'done':i===o.status?'now':''
+  return <><Header onOrder={onMenu} onHome={onHome}/><div className="page">
+    <h1 className="ph">طلب رقم {o.id.toLocaleString('ar-EG')}</h1>
+    {o.cancelled?<p className="feebox bad">تم إلغاء الطلب. كلّمنا في واتساب لو في استفسار.</p>:<p className="stnote">{(o.pickup?PNOTE:NOTE)[o.status]}</p>}
+    <ol className="steps">{(o.pickup?PSTEPS:STEPS).map((s,i)=><li key={i} className={st(i)}><i>{st(i)==='done'?'✓':(i+1).toLocaleString('ar-EG')}</i><span>{s}{i===0&&<small> · {t}</small>}</span></li>)}</ol>
+    {o.status===3&&!o.cancelled&&(!online||o.token)&&<Rate o={o} done={online?o.rated:demoRatings().some(r=>r.order_id===o.id)}/>}
+    <div className="box"><h2>طلبك</h2>
+      {o.items.map((l,k)=>{const it=items.find(x=>x.id===l.id),nm=l.name||it?.name,pr=l.price??it?.price;return nm&&<div key={k} className="sum"><span>{l.q.toLocaleString('ar-EG')} × {nm}{l.note&&<small className="ln"> ({l.note})</small>}</span><b>{fmt(l.q*pr)}</b></div>})}
+      {!o.pickup&&<div className="sum"><span>التوصيل</span><b>{fmt(o.fee??S.deliveryFee)}</b></div>}
+      <div className="sum tot"><span>الإجمالي {o.pickup?'(كاش عند الاستلام)':'(كاش للمندوب)'}</span><b>{fmt(o.total)}</b></div></div>
+    <a className="cta wa2" href={`https://wa.me/${S.whatsapp}?text=${encodeURIComponent('بخصوص طلبي رقم '+o.id)}`} target="_blank" rel="noreferrer">كلّم المطعم في واتساب</a>
+    <button className="cta" onClick={onReorder}>اطلب تاني نفس الطلب</button>
+    <button className="ghost" style={{marginTop:10}} onClick={onMenu}>رجوع للمنيو</button>
+    {S.demo&&!online&&o.status<3&&<button className="demo" onClick={advance}>للعرض فقط: تقدّم الحالة ←</button>}
+  </div></>}
