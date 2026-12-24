@@ -5,6 +5,8 @@ import Cashier from './Cashier'
 import Rider from './Rider'
 import Builder from './Builder'
 import './styles.css'
+import './customer-flow-refinement.css'
+import './admin-pages-refinement.css'
 const c=settings.colors, r=document.documentElement.style
 Object.entries(c).forEach(([k,v])=>r.setProperty('--'+k,v))
 document.title=`${settings.name} | اطلب الآن`
