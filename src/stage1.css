@@ -1,0 +1,25 @@
+/* أزرار حقيقية: عمق وضغطة */
+#root :is(.ed-primary,.ed-order,.add,.ed-outline,.ghost){border:0;border-radius:999px;min-height:44px;padding:10px 24px;font-weight:800;cursor:pointer;transition:transform .08s,box-shadow .08s}
+#root :is(.ed-primary,.ed-order,.add){background:linear-gradient(#e8262f,#c20f18);color:#fff;box-shadow:0 4px 0 #7a070d,0 8px 18px #0006}
+#root :is(.ed-outline,.ghost){background:#1d1d1f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff38,0 4px 0 #000}
+#root :is(.ed-primary,.ed-order,.add,.ed-outline,.ghost):active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #000}
+#root .add:disabled{background:#555;box-shadow:none;cursor:default}
+#root :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* المنيو: كروت أفقية مرتبة */
+#root main .cat .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
+#root main .item{display:flex;flex-direction:row;align-items:stretch;overflow:hidden;min-height:136px}
+#root main .item .pic{position:relative;flex:0 0 36%;height:auto;aspect-ratio:auto}
+#root main .item .pic :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#root main .item .info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px}
+
+/* الهيرو: التلفون الفيديو فوق، الكمبيوتر ورا الكلام */
+@media (max-width:759px){
+ #root .v3 .v3-hero{display:flex;flex-direction:column;min-height:0;height:auto}
+ #root .v3 .v3-hero .ed-hero-image{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:4/3}
+ #root .v3 .v3-hero .ed-hero-shape{display:none}
+ #root .v3 .v3-hero .ed-hero-content{position:relative;inset:auto;padding:20px;background:#000;color:#fff}
+}
+@media (min-width:760px){
+ #root .v3 .v3-hero .ed-hero-image::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,#000d,#0006 55%,#0001)}
+}

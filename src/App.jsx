@@ -86,12 +86,13 @@ export default function App(){
     <button onClick={()=>{setView('menu');setSheet(true)}}>{icon('M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2')}السلة{count>0&&<em>{count.toLocaleString('ar-EG')}</em>}</button>
     <a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noreferrer">{icon('M21 12a8 8 0 01-12 7l-5 1 1-5a8 8 0 1116-3z')}واتساب</a>
   </nav>
-  if(view==='home')return <><Landing go={(v,m)=>{if(m)setMode(m);setView(v)}}/>{tabs}</>
+  if(view==='home')return <><Landing go={(v,m,i)=>{if(m)setMode(m);setView(v);if(i&&open&&!i.soldOut)addItem(i)}}/>{tabs}</>
   if(view==='status'&&cur)return <Status o={cur} onHome={home} onMenu={()=>setView('menu')} onReorder={()=>reorder(cur)} advance={()=>advance(cur.id)}/>
   if(view==='checkout'&&lines.length)return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={open} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
 
   const term=q.trim()
-  const found=term?items.filter(i=>(i.name+i.desc).includes(term)):[]
+  const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و')
+  const found=term?items.filter(i=>norm(i.name+' '+i.desc).includes(norm(term))):[]
   const card=i=>{const out=i.soldOut,dis=out||!open
     return <article key={i.id} className={'item'+(out?' out':'')}>
       <div className="pic" aria-hidden><Photo item={i}/>
