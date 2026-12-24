@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { settings as S } from './settings'
-import { online, phoneKey, REWARD_EVERY } from './api'
+import { online, phoneKey, REWARD_EVERY, why } from './api'
 import { login, logout, loggedIn, fetchOrders, setStatus, loadAdmin, saveSettings, loadRiders, assignRider, nextCounts } from './cashierApi'
 import MenuAdmin from './MenuAdmin'
 import Riders from './Riders'
@@ -50,7 +50,7 @@ function Login({ onIn }) {
   const send = async e => {
     e.preventDefault(); setBusy(true); setErr('')
     try { await login(email.trim(), pass); onIn() }
-    catch (x) { setErr(x.message === 'wrong_role' ? 'الحساب ده ما حساب كاشير.' : x.status === 400 ? 'الإيميل أو كلمة السر غلط.' : 'ما قدرنا ندخل. اتأكد من النت وجرّب تاني.'); setBusy(false) }
+    catch (x) { setErr(x.message === 'wrong_role' ? 'الحساب ده ما حساب كاشير.' : x.detail?.includes('invalid_credentials') ? 'الإيميل أو كلمة السر غلط.' : why(x)); setBusy(false) }
   }
   return <form className="page cl" onSubmit={send}>
     <h1 className="ph">دخول الكاشير</h1>
@@ -69,7 +69,7 @@ function Board({ onOut }) {
   const [orders, setOrders] = useState(null), [tab, setTab] = useState('new'), [err, setErr] = useState(''), [msg, setMsg] = useState('')
   const [sound, setSound] = useState(false), [busy, setBusy] = useState(null)
   const [page, setPage] = useState('orders'), [admin, setAdmin] = useState(null)
-  const reload = useCallback(() => loadAdmin().then(setAdmin).catch(() => setMsg('ما قدرنا نحمّل المنيو. اتأكد من النت.')), [])
+  const reload = useCallback(() => loadAdmin().then(setAdmin).catch(e => setMsg('ما قدرنا نحمّل المنيو. ' + why(e))), [])
   useEffect(() => { reload() }, [reload])
   const toggleOpen = async () => {
     const next = !admin.st.is_open
@@ -87,7 +87,7 @@ function Board({ onOut }) {
   const ctx = useRef(null), known = useRef(new Set())
   const load = useCallback(async () => {
     try { setOrders(await fetchOrders()); setTeam(await loadRiders()); setErr('') }
-    catch (e) { e.message === 'expired' ? onOut() : setErr('ما في اتصال. الطلبات الجديدة ممكن ما تظهر!') }
+    catch (e) { e.message === 'expired' ? onOut() : setErr('الطلبات الجديدة ممكن ما تظهر! ' + why(e)) }
   }, [onOut])
   useEffect(() => { load(); const t = setInterval(load, 7000); window.addEventListener('storage', load); return () => { clearInterval(t); window.removeEventListener('storage', load) } }, [])
 

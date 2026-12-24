@@ -1,10 +1,11 @@
-/* أزرار حقيقية: عمق وضغطة */
-#root :is(.ed-primary,.ed-order,.add,.cta,.ed-outline,.ghost){border:0;border-radius:999px;min-height:44px;padding:10px 24px;font-weight:800;cursor:pointer;transition:transform .08s,box-shadow .08s}
-#root :is(.ed-primary,.ed-order,.add,.cta){background:linear-gradient(#e8262f,#c20f18);color:#fff;box-shadow:0 4px 0 #7a070d,0 8px 18px #0006}
-#root :is(.ed-outline,.ghost){background:#1d1d1f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff38,0 4px 0 #000}
-#root :is(.ed-primary,.ed-order,.add,.cta,.ed-outline,.ghost):active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #000}
+/* أزرار حديثة: مسطحة، بدون ظل */
+#root :is(.ed-primary,.ed-order,.add,.cta,.ed-outline,.ghost,.pill){border:0;border-radius:12px;min-height:44px;padding:10px 24px;font-weight:800;cursor:pointer;box-shadow:none;transition:background-color .18s,transform .12s}
+#root :is(.ed-primary,.ed-order,.add,.cta,.pill){background:#d7141a;color:#fff;box-shadow:none}
+#root :is(.ed-outline,.ghost){background:#1d1d1f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff38}
+@media (hover:hover){#root :is(.ed-primary,.ed-order,.add,.cta,.pill):hover:not(:disabled){background:#b90f15}#root :is(.ed-outline,.ghost):hover:not(:disabled){background:#333336}}
+#root :is(.ed-primary,.ed-order,.add,.cta,.ed-outline,.ghost,.pill):active:not(:disabled){transform:scale(.97)}
 #root .add:disabled{background:#555;box-shadow:none;cursor:default}
-#root :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
+#root :is(button):focus-visible{outline:3px solid #e9b949;outline-offset:2px}
 
 /* المنيو: كروت أفقية مرتبة */
 #root main .cat .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}

@@ -1,3 +1,4 @@
+import { why } from './api'
 import { useState } from 'react'
 import { settings as S } from './settings'
 import { online } from './api'
@@ -9,7 +10,7 @@ export default function Riders({ team: { riders, owed }, reload }) {
   const [f, setF] = useState(empty), [busy, setBusy] = useState(false), [err, setErr] = useState('')
   const run = async fn => {
     setBusy(true); setErr('')
-    try { await fn(); await reload(); return true } catch { setErr('ما اتحفظ. اتأكد من النت ومن الـUID وجرّب تاني.') } finally { setBusy(false) }
+    try { await fn(); await reload(); return true } catch (e) { setErr('ما اتحفظ. ' + why(e)) } finally { setBusy(false) }
   }
   const add = async e => {
     e.preventDefault()

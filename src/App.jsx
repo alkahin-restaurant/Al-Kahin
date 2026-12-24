@@ -1,7 +1,7 @@
 import {useState,useMemo,useEffect} from 'react'
 import {settings as S} from './settings'
 import {categories,items,applyMenu} from './menu'
-import {online,DEMO_KEY,demoRatings,loyalty,REWARD_EVERY,loadAll,placeOrder,getOrder,ERR} from './api'
+import {online,DEMO_KEY,demoRatings,loyalty,REWARD_EVERY,loadAll,placeOrder,getOrder,ERR,why} from './api'
 import Landing from './Landing'
 import {LangBtn} from './i18n'
 import Photo from './Photo'
@@ -37,18 +37,18 @@ export default function App(){
   const [view,setView]=useState('home'),[cat,setCat]=useState(categories[0].id)
   const [mode,setMode]=useState('delivery'),[pick,setPick]=useState(null)
   const [sheet,setSheet]=useState(false),[order,setOrder]=useState(null),[q,setQ]=useState('')
-  const [dbOpen,setDbOpen]=useState(null),[ver,bump]=useState(0)
+  const [dbOpen,setDbOpen]=useState(null),[loadErr,setLoadErr]=useState(''),[ver,bump]=useState(0)
   const open=dbOpen!==false&&isOpen()
   useEffect(()=>{let alive=true
     const load=()=>loadAll().then(({cats,its,st})=>{if(!alive)return;applyMenu(cats,its,st);S.restaurant={lat:st.lat,lng:st.lng}
       if(st.delivery_method){S.delivery.method=st.delivery_method;S.delivery.zones=st.zones}
       if(st.open_hour!=null){S.openHour=st.open_hour;S.closeHour=st.close_hour}
-      Object.assign(S.delivery,{base:+st.delivery_base,perKm:+st.delivery_per_km,maxKm:+st.delivery_max_km});setDbOpen(st.is_open);setCat(c=>categories.some(x=>x.id===c)?c:categories[0]?.id);bump(x=>x+1)}).catch(()=>{})
+      Object.assign(S.delivery,{base:+st.delivery_base,perKm:+st.delivery_per_km,maxKm:+st.delivery_max_km});setDbOpen(st.is_open);setCat(c=>categories.some(x=>x.id===c)?c:categories[0]?.id);bump(x=>x+1);setLoadErr('')}).catch(e=>{console.error(e);if(alive)setLoadErr(why(e))})
     load();const t=setInterval(load,60000);const sync=e=>{if(e.key===DEMO_KEY)load()};addEventListener('storage',sync)
     return()=>{alive=false;clearInterval(t);removeEventListener('storage',sync)}},[])
   const [orders,setOrders]=useState(loadOrders)
   useEffect(()=>{const sync=e=>{if(e.key===OKEY)setOrders(loadOrders())};addEventListener('storage',sync);return()=>removeEventListener('storage',sync)},[])
-  useEffect(()=>{const m=location.hash.match(/^#order-(\d+)/);if(m){const o=orders.find(x=>x.id===+m[1]);if(o){setOrder(o);setView('status')}}},[])
+  useEffect(()=>{const m=location.hash.match(/^#order-(\d+)$/);if(m){const o=orders.find(x=>x.id===+m[1]);if(o){setOrder(o);setView('status')}}},[])
   useEffect(()=>{const m=location.hash.match(/^#order-([0-9a-f-]{36})$/i);if(!m||!online)return
     getOrder(m[1]).then(r=>{if(!r)return;const o={id:r.id,token:m[1],status:MAP[r.status]??0,pickup:r.pickup,rated:r.rated,cancelled:r.status==='cancelled',at:Date.parse(r.created_at),name:r.name,fee:r.fee,total:r.total,items:r.items}
       setOrders(p=>p.some(x=>x.id===o.id)?p:[o,...p]);setOrder(o);setView('status')}).catch(()=>{})},[])
@@ -106,6 +106,7 @@ export default function App(){
 
   return <>
     <Header count={count} onCart={()=>setSheet(true)} onOrder={()=>go(categories[0].id)} onHome={home}/>
+    {loadErr&&<div className="closed" role="alert">المنيو ما اتحدّث من قاعدة البيانات. {loadErr}</div>}
     {!open&&<div className="closed" role="status">المطعم مقفول الحين. نفتح يوميا الساعة {hour12(S.openHour)}.</div>}
     {last&&<div className="lastorder"><div><b>طلبك الأخير #{last.id.toLocaleString('ar-EG',{useGrouping:false})}</b><small>{(last.pickup?PSTEPS:STEPS)[last.status]}</small></div>
       <div><button className="ghost sm" onClick={()=>{setOrder(last);setView('status')}}>تابع</button><button className="ghost sm" onClick={()=>reorder(last)}>اطلب تاني</button></div></div>}
@@ -166,7 +167,7 @@ function Checkout({mode,setMode,lines,sub,open,onBack,onSend,onHome}){
   const send=async()=>{try{localStorage.setItem(KEY,JSON.stringify({name:f.name,phone:f.phone,addr:f.addr}))}catch{}
     setBusy(true);setErr('')
     try{await onSend({id:Math.floor(1000+Math.random()*9000),...f,pickup,loc:pickup?null:loc,fee:fee.fee,total})}
-    catch(e){setErr(ERR[e.message]||'ما قدرنا نرسل الطلب. اتأكد من النت وجرّب تاني.');setBusy(false)}}
+    catch(e){console.error(e);setErr(ERR[e.message]||'ما قدرنا نرسل الطلب. '+why(e));setBusy(false)}}
   return <><Header onOrder={onBack} onHome={onHome}/><div className="page">
     <button className="back" onClick={onBack}>رجوع للمنيو</button>
     <h1 className="ph">إتمام الطلب</h1>
@@ -175,7 +176,7 @@ function Checkout({mode,setMode,lines,sub,open,onBack,onSend,onHome}){
       <label>رقم الهاتف<input value={f.phone} onChange={set('phone')} inputMode="tel" dir="ltr" placeholder="09XXXXXXXX" autoComplete="tel"/></label>
       {points>0&&<p className="hint ok">🎁 عندك {points.toLocaleString('ar-EG')} {points>10||points<3?'طلب':'طلبات'}. كل {REWARD_EVERY.toLocaleString('ar-EG')} طلبات ليك هدية.</p>}
       {saved&&<p className="hint ok">رجّعنا بياناتك من المرة الفاتت.</p>}</div>
-    <div className="modepick">{[['delivery','🛵 توصيل'],['pickup','🛍️ استلام']].map(([k,n])=><button key={k} className={mode===k?'on':''} onClick={()=>{setMode(k);setLoc(null)}}>{n}</button>)}</div>
+    <div className="modepick">{[['delivery','🛵 توصيل'],['pickup','🛍️ استلام']].map(([k,n])=><button key={k} className={mode===k?'on':''} onClick={()=>{if(k!==mode){setMode(k);setLoc(null)}}}>{n}</button>)}</div>
     <div className="box">{pickup?<><h2>استلام من المطعم</h2><p>{S.address}</p></>:<><h2>موقع التوصيل</h2>
       <MapPin onChange={setLoc}/>
       {!pickup&&loc&&(feeOk?<p className="feebox ok">✓ نوصّل لموقعك. رسوم التوصيل <b>{fmt(fee.fee)}</b>{fee.km!=null&&<> ({fee.km.toLocaleString('ar-EG',{maximumFractionDigits:1})} كم)</>}{fee.zone&&<> · {fee.zone}</>}</p>

@@ -1,6 +1,5 @@
 // اتصال الكاشير: دخول Supabase والطلبات. بدون مفاتيح .env يشتغل تجريبيا على طلبات نفس المتصفح.
-import { online, loadAll, demoStore, DEMO_KEY, demoRatings, RATINGS_KEY, demoCount, phoneKey } from './api'
-const SB_URL = import.meta.env.VITE_SUPABASE_URL, KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+import { online, loadAll, demoStore, DEMO_KEY, demoRatings, RATINGS_KEY, demoCount, phoneKey, SB_URL, KEY } from './api'
 // جلسة المندوب منفصلة عن جلسة الكاشير
 const SKEY = { '#rider': 'kahin_rider', '#builder': 'kahin_builder' }[location.hash] || 'kahin_cashier', OKEY = 'kahin_orders', RKEY = 'kahin_riders'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
@@ -11,7 +10,8 @@ export const logout = () => { session = null; write(SKEY, null) }
 
 const auth = async (type, body) => {
   const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=${type}`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-  if (!r.ok) throw Object.assign(new Error('auth'), { status: r.status })
+  if (!r.ok) { const b = await r.json().catch(() => ({}))
+    throw Object.assign(new Error('auth'), { status: r.status, detail: [r.status, b.error_code, b.msg || b.error_description || b.message].filter(Boolean).join(' · ') }) }
   const j = await r.json()
   session = { access: j.access_token, refresh: j.refresh_token, uid: j.user?.id }; write(SKEY, session)
 }
@@ -22,7 +22,8 @@ const req = async (path, opt = {}, retry = true) => {
     catch (e) { if (e.status >= 400 && e.status < 500) { logout(); throw new Error('expired') } throw e }
     return req(path, opt, false)
   }
-  if (!r.ok) throw new Error(r.status)
+  if (!r.ok) { const b = await r.json().catch(() => ({}))
+    throw Object.assign(new Error(r.status), { status: r.status, detail: [r.status, b.code, b.message].filter(Boolean).join(' · ') }) }
   const text = await r.text() // دوال المندوب ما بترجع شيء
   return text ? JSON.parse(text) : null
 }

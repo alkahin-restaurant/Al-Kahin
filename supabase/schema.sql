@@ -438,3 +438,11 @@ insert into menu_items (category_id, name, description, price, image_key, popula
   (4,'ليمون بالنعناع','عصير طازج، حبّة باردة.',2000,'lemon',false,false,1),
   (4,'مانجو','مانجو طبيعي بدون إضافات.',2500,'mango',false,false,2),
   (4,'مياه معدنية','قارورة صغيرة.',500,'water',false,false,3);
+
+-- ---------- صلاحيات Data API ----------
+-- Supabase ما بقى يدّي الجداول الجديدة صلاحيات تلقائيا. الحماية الفعلية لسه في RLS.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on restaurant_settings, categories, menu_items to anon;
+grant select, insert, update, delete on restaurant_settings, categories, menu_items, riders, orders, order_items, ratings to authenticated;
+grant select on admins to authenticated;
+grant all on restaurant_settings, categories, menu_items, admins, riders, orders, order_items, ratings to service_role;

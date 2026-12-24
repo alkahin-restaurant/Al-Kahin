@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { settings as S } from './settings'
-import { online } from './api'
+import { online, why } from './api'
 import { loggedIn, logout, riderLogin, demoRiderList, cachedRiderOrders, riderOrders, riderTake, riderDeliver } from './cashierApi'
 import './cashier.css'
 const fmt = n => Number(n).toLocaleString('ar-EG') + ' ' + S.currency
@@ -17,7 +17,7 @@ function Login({ onIn }) {
   const send = async e => {
     e.preventDefault(); setBusy(true); setErr('')
     try { await riderLogin(email.trim(), pass, id); onIn() }
-    catch (x) { setErr(x.message === 'not_rider' ? 'الحساب ده ما حساب مندوب شغال.' : x.status === 400 ? 'الإيميل أو كلمة السر غلط.' : 'ما قدرنا ندخل. اتأكد من النت وجرّب تاني.'); setBusy(false) }
+    catch (x) { setErr(x.message === 'not_rider' ? 'الحساب ده ما حساب مندوب شغال.' : x.detail?.includes('invalid_credentials') ? 'الإيميل أو كلمة السر غلط.' : why(x)); setBusy(false) }
   }
   return <form className="page cl" onSubmit={send}>
     <h1 className="ph">دخول المندوب</h1>

@@ -1,3 +1,4 @@
+import { why } from './api'
 import { useState } from 'react'
 import { settings as S } from './settings'
 import { saveItem, saveSettings, uploadPhoto } from './cashierApi'
@@ -7,7 +8,7 @@ export default function MenuAdmin({ data: { cats, its, st }, reload }) {
   const [edit, setEdit] = useState(null), [busy, setBusy] = useState(false), [err, setErr] = useState('')
   const run = async fn => {
     setBusy(true); setErr('')
-    try { await fn(); await reload(); return true } catch { setErr('ما اتحفظ. اتأكد من النت ومن حجم الصورة وجرّب تاني.') } finally { setBusy(false) }
+    try { await fn(); await reload(); return true } catch (e) { setErr('ما اتحفظ. ' + why(e)) } finally { setBusy(false) }
   }
   return <>
     {err && <p className="feebox bad" role="alert">{err}</p>}

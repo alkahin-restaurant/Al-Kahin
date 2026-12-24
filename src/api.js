@@ -2,12 +2,17 @@ import { items, categories } from './menu'
 import { settings as S } from './settings'
 // الاتصال بـ Supabase بدون مكتبات (fetch فقط) عشان الموقع يبقى خفيف على النت البطيء.
 // بدون المفاتيح في ملف .env الموقع يشتغل بالبيانات التجريبية.
-const SB_URL = import.meta.env.VITE_SUPABASE_URL, KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+// ننضف الرابط والمفتاح من المسافات ومن /rest/v1 لو اتنسخت بالغلط
+export const SB_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/(rest\/v1)?\/*$/, '')
+export const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim()
+// سبب الخطأ بكلام مفهوم. fetch بيرمي TypeError بس لما ما يقدر يوصل للسيرفر
+export const why = e => e?.name === 'TypeError' ? 'ما قدرنا نوصل لـ Supabase (النت، أو المشروع متوقف، أو الرابط غلط).' : `السيرفر رفض (${e?.detail || e?.message}).`
+const fail = (r, j) => Object.assign(new Error(j?.message || r.status), { status: r.status, detail: [r.status, j?.code, j?.message].filter(Boolean).join(' · ') })
 export const online = !!(SB_URL && KEY)
 const H = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }
-const get = async p => { const r = await fetch(SB_URL + '/rest/v1/' + p, { headers: H }); if (!r.ok) throw new Error(r.status); return r.json() }
+const get = async p => { const r = await fetch(SB_URL + '/rest/v1/' + p, { headers: H }); if (!r.ok) throw fail(r, await r.json().catch(() => null)); return r.json() }
 const rpc = async (n, b) => { const r = await fetch(SB_URL + '/rest/v1/rpc/' + n, { method: 'POST', headers: H, body: JSON.stringify(b) })
-  const j = await r.json().catch(() => null); if (!r.ok) throw new Error(j?.message || r.status); return j }
+  const j = await r.json().catch(() => null); if (!r.ok) throw fail(r, j); return j }
 // المنيو التجريبي بنفس شكل قاعدة البيانات، وتعديلات الكاشير بتتحفظ في المتصفح
 export const DEMO_KEY = 'kahin_menu'
 const KEYS = ['shawarma', 'okashi', 'kebda', 'burger', 'pizza', 'fatira', 'lemon', 'mango', 'water']
