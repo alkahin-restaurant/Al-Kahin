@@ -23,3 +23,9 @@
 @media (min-width:760px){
  #root .v3 .v3-hero .ed-hero-image::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,#000d,#0006 55%,#0001)}
 }
+/* المرحلة ٢ */
+#root :is(.lang,.hcart){background:transparent;color:inherit;border:1px solid currentColor;border-radius:999px;min-height:40px;padding:6px 14px;font-weight:800;cursor:pointer}
+#root header.top{gap:8px}#root header.top .brand{margin-inline-end:auto}
+#root .suggest{display:flex;gap:8px;overflow-x:auto;padding:8px 16px}
+#root .suggest button{flex:none;background:#1d1d1f;color:#fff;border:1px solid #e8262f;border-radius:999px;padding:8px 14px;cursor:pointer}
+@media (max-width:759px){#root .v3 .v3-hero .ed-hero-image{aspect-ratio:16/9}}

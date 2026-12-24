@@ -5,11 +5,12 @@ import Photo from './Photo'
 import Deal from './Deal'
 import { online, publicReviews } from './api'
 import './editorial.css'
+import { useLang, LangBtn } from './i18n'
 
 const fmt = n => n.toLocaleString('ar-EG') + ' ' + S.currency
 
 export default function Landing({ go }) {
-  const [lang, setLang] = useState('ar')
+  const lang = useLang()
   const [rv, setRv] = useState(null)
   const [active, setActive] = useState('home')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -86,7 +87,7 @@ export default function Landing({ go }) {
         <header className="ed-nav">
       <button className="ed-brand" onClick={() => jump('home')} aria-label="Al Kahin home"><img className="ed-logo" src={S.logo} alt=""/><b>{S.name}</b></button>
       <nav className="ed-nav-links"><button className={active==='home'?'active':''} onClick={() => jump('home')}>{en?'HOME':'الرئيسية'}</button><button className={active==='favourites'?'active':''} onClick={() => jump('favourites')}>{en?'FAVOURITES':'اختياراتنا'}</button><button className={active==='story'?'active':''} onClick={() => jump('story')}>{en?'OUR STORY':'حكايتنا'}</button><button onClick={() => go('menu')}>{t.menu}</button></nav>
-      <div className="ed-nav-actions"><button className="ed-order" onClick={() => go('menu')}>اطلب الآن</button></div>
+      <div className="ed-nav-actions"><LangBtn/><button className="ed-order" onClick={() => go('menu')}>اطلب الآن</button></div>
     </header>
     
     <main>

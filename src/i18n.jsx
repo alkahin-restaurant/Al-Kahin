@@ -1,0 +1,97 @@
+import { useSyncExternalStore } from 'react'
+import { items } from './menu'
+// أي نص عربي جديد في صفحات الزبون أضف ترجمته هنا: عربي=English
+const D=`اطلب الآن=Order now
+الرئيسية=Home
+المنيو=Menu
+السلة=Cart
+استلمنا طلبك=We got your order
+نجهّز طلبك=Preparing your order
+في الطريق ليك=On the way
+وصل طلبك=Delivered
+جاهز للاستلام=Ready for pickup
+استلمته=Picked up
+الكاشير حيتصل بيك لتأكيد الطلب=The cashier will call to confirm.
+المطعم حيتصل بيك لتأكيد الطلب=We will call to confirm.
+المطبخ بجهّز أكلك الحين=The kitchen is cooking your food.
+المندوب خرج بطلبك. جهّز الكاش=Your rider is out. Have cash ready.
+بالهناء والعافية! شكرا لطلبك=Enjoy your meal! Thanks for ordering.
+طلبك جاهز، تعال استلمه=Your order is ready for pickup.
+الأكثر طلبا=Popular
+🔥 الأكثر طلبا=🔥 Popular
+نفد=Sold out
+اختار=Choose
+أضف=Add
+مقفول=Closed
+طلبك الأخير #=Last order #
+تابع=Track
+اطلب تاني=Reorder
+أضف للسلة=Add to cart
+دوّر على وجبة=Search for a meal…
+بحث=Search
+نتائج البحث=Search results
+ما لقينا “=Nothing found for “
+” في المنيو=” on the menu.
+رجوع للمنيو=Back to menu
+للاستفسار=Questions?
+السلة فاضية=Cart is empty
+سلتك=Your cart
+سلتك فاضية. اختار وجبتك وضيفها=Your cart is empty. Pick a meal.
+تصفّح المنيو=Browse menu
+ملاحظة (مثلا: بدون بصل=Note (e.g. no onions)
+الطلبات=Items
+التوصيل=Delivery
+استلام من المطعم=Pickup
+حسب موقعك=Depends on location
+الإجمالي بدون التوصيل=Total before delivery
+إتمام الطلب=Checkout
+المطعم مقفول الحين=We are closed now
+بياناتك=Your details
+الاسم=Name
+رقم الهاتف=Phone number
+توصيل=Delivery
+استلام=Pickup
+موقع التوصيل=Delivery location
+وصف المكان (اختياري=Place description (optional)
+ملاحظات للطلب (اختياري=Order notes (optional)
+طلبك=Your order
+بعد تحديد موقعك=After you set your location
+الإجمالي عند الاستلام=Total on delivery
+جاري الإرسال=Sending…
+أرسل الطلب=Place order
+اكتب اسمك ورقمك=Enter your name and number.
+اكتب اسمك ورقمك وحدّد موقعك على الخريطة=Enter name, number and map location.
+طلب رقم=Order number
+الإجمالي=Total
+كاش عند الاستلام=Cash on delivery
+كاش للمندوب=Cash to rider
+اطلب تاني نفس الطلب=Order the same again
+عرض اليوم=Today's deal
+حدّد موقعي=Use my location
+أو اضغط على الخريطة، وتقدر تسحب الدبوس لمكانك بالظبط=Or tap the map and drag the pin.
+كيف كان طلبك=How was your order?
+تعليق (اختياري=Comment (optional)
+أرسل التقييم=Send rating
+شكرا على تقييمك=Thanks for your rating!
+شاورما=Shawarma
+مشاوي وكبدة=Grills & liver
+برجر وبيتزا وفطاير=Burgers, pizza & pastries
+مشروبات=Drinks`
+const key=s=>s.trim().replace(/[).:؟!… ]+$/,'')
+const EN=Object.fromEntries(D.split('\n').map(l=>l.split('=')))
+const names=['Chicken shawarma|Saj wrap with fries, pickles and garlic sauce.','Agashi|Grilled meat with salad and house sauce.','Kebda|Sudanese-style liver with onions and spices.','Beef burger|Cheddar, lettuce, tomato and onion.','Chicken pizza|Chicken, mozzarella, red onion and coriander.','Shami fatira|Oven pastry with cheese and chicken.','Mint lemonade|Served cold.','Mango juice|Mango juice.','Bottled water|Small bottle.']
+items.forEach(i=>{const v=names[i.id-1];if(v){const[n,d]=v.split('|');EN[i.name]=n;EN[key(i.desc)]=d}})
+const tr=s=>{const k=key(s);const v=EN[k]??k.replace(/^السلة \((.+)\)$/,'Cart ($1)').replace(/^أضف للسلة ·/,'Add to cart ·')
+  const out=(v===k?s:v).replace(/ج\.س\.?/g,'SDG').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/٬/g,',');return out}
+let lang='ar';try{lang=localStorage.getItem('lang')||'ar'}catch{}
+const subs=new Set()
+function put(o,p){const c=o[p];if(c==null)return;const m=o['__'+p]
+  if(lang==='en'){if(m&&m[1]===c)return;const e=tr(c);if(e!==c){o['__'+p]=[c,e];o[p]=e}}else if(m&&m[1]===c)o[p]=m[0]}
+const attrs=['placeholder','ariaLabel']
+function walk(n){if(n.nodeType===3)put(n,'nodeValue');else if(n.nodeType===1){attrs.forEach(a=>put(n,a));n.childNodes.forEach(walk)}}
+function apply(){const h=document.documentElement;h.lang=lang;h.dir=lang==='en'?'ltr':'rtl';walk(document.body)}
+export function startI18n(){new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='childList')m.addedNodes.forEach(walk);else if(m.type==='attributes')attrs.forEach(a=>put(m.target,a));else walk(m.target)}))
+  .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label']});apply()}
+export function toggleLang(){lang=lang==='en'?'ar':'en';try{localStorage.setItem('lang',lang)}catch{}apply();subs.forEach(f=>f())}
+export const useLang=()=>useSyncExternalStore(f=>{subs.add(f);return()=>subs.delete(f)},()=>lang)
+export function LangBtn(){const l=useLang();return <button className="lang" onClick={toggleLang}>{l==='en'?'عربي':'English'}</button>}

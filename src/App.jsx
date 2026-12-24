@@ -3,6 +3,7 @@ import {settings as S} from './settings'
 import {categories,items,applyMenu} from './menu'
 import {online,DEMO_KEY,demoRatings,loyalty,REWARD_EVERY,loadAll,placeOrder,getOrder,ERR} from './api'
 import Landing from './Landing'
+import {LangBtn} from './i18n'
 import Photo from './Photo'
 import Deal from './Deal'
 import Rate from './Rate'
@@ -24,9 +25,9 @@ const PNOTE=['المطعم حيتصل بيك لتأكيد الطلب.','المط
 const keyOf=(id,opts=[])=>JSON.stringify([id,[...opts].sort()])
 const hour12=h=>(h%12||12).toLocaleString('ar-EG')+(h<12?' صباحا':' مساء')
 
-export function Header({onOrder,onHome}){return <header className="top">
+export function Header({onOrder,onHome,onCart,count}){return <header className="top">
   <button className="brand" onClick={onHome}><span className="logo"><img src={S.logo} alt=""/></span><b>{S.name}</b></button>
-  <button className="pill" onClick={onOrder}>اطلب الآن</button>
+  <LangBtn/>{onCart&&<button className="hcart" onClick={onCart} aria-label="السلة">🛒 {count||''}</button>}<button className="pill" onClick={onOrder}>اطلب الآن</button>
 </header>}
 
 export default function App(){
@@ -104,12 +105,13 @@ export default function App(){
         </div></div></article>}
 
   return <>
-    <Header onOrder={()=>go(categories[0].id)} onHome={home}/>
+    <Header count={count} onCart={()=>setSheet(true)} onOrder={()=>go(categories[0].id)} onHome={home}/>
     {!open&&<div className="closed" role="status">المطعم مقفول الحين. نفتح يوميا الساعة {hour12(S.openHour)}.</div>}
     {last&&<div className="lastorder"><div><b>طلبك الأخير #{last.id.toLocaleString('ar-EG',{useGrouping:false})}</b><small>{(last.pickup?PSTEPS:STEPS)[last.status]}</small></div>
       <div><button className="ghost sm" onClick={()=>{setOrder(last);setView('status')}}>تابع</button><button className="ghost sm" onClick={()=>reorder(last)}>اطلب تاني</button></div></div>}
     {deal&&<Deal item={deal} fmt={fmt} action={open?'أضف للسلة':'مقفول'} disabled={!open} onClick={()=>addItem(deal)}/>}
     <div className="searchbar"><input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="دوّر على وجبة…" aria-label="بحث"/></div>
+    <div className="suggest">{(term?found:items.filter(i=>i.popular)).slice(0,5).map(i=><button key={i.id} onClick={()=>setQ(i.name)}>{i.name}</button>)}</div>
     {!term&&<nav className="tabs">{categories.map(c=><button key={c.id} className={cat===c.id?'on':''} onClick={()=>go(c.id)}>{c.name}</button>)}</nav>}
     <main>
       {term?<section className="cat"><h2>نتائج البحث</h2>
