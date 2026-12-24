@@ -128,7 +128,7 @@ function Board({ onOut }) {
     <nav className="ctabs">{TABS.map(([k, n, s]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n} ({inTab(s).length.toLocaleString('ar-EG')})</button>)}</nav>
     {orders === null ? <p className="cempty">جاري التحميل…</p> : !list.length ? <p className="cempty">ما في طلبات هنا.</p> :
       <div className="clist">{list.map(o => <article key={o.id} className={'ord ' + o.status}>
-        <div className="ohead"><b>#{o.id.toLocaleString('ar-EG')}</b><span>{(o.pickup ? PNAME : NAME)[o.status]}{o.pickup && ' · 🛍️ استلام'}</span><time>{new Date(o.at).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}</time></div>
+        <div className="ohead"><b>#{o.id.toLocaleString('ar-EG',{useGrouping:false})}</b><span>{(o.pickup ? PNAME : NAME)[o.status]}{o.pickup && ' · 🛍️ استلام'}</span><time>{new Date(o.at).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}</time></div>
         <ul>{o.items.map((i, k) => <li key={k}>{i.q.toLocaleString('ar-EG')} × {i.name}{i.note && <em> ({i.note})</em>}</li>)}</ul>
         {!['delivered', 'cancelled'].includes(o.status) && counts[phoneKey(o.phone)] % REWARD_EVERY === 0 && <p className="owner mbox">🎁 ده طلبه رقم {counts[phoneKey(o.phone)].toLocaleString('ar-EG')}: يستاهل هدية. اتصل بالرقم وأكد قبل ما تديها.</p>}
         {o.note && <p className="onote">ملاحظة: {o.note}</p>}

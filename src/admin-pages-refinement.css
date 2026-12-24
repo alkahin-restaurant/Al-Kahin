@@ -3,65 +3,65 @@
 .chead{position:sticky;top:0;z-index:8;gap:12px;min-height:62px;padding:10px 2px;background:var(--paper,#f7f3ebee);backdrop-filter:blur(12px);border-bottom:1px solid #241e1a12}
 .chead>b{font-size:18px;line-height:1.35}
 .chead>span{display:flex;align-items:center;gap:8px}
-.openbtn{min-height:40px;padding:9px 13px;border-radius:5px;font-size:13px}
+.openbtn{min-height:40px;padding:9px 13px;border-radius:5px;font-size:15px}
 .ctabs{gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0;background:var(--paper,#f7f3eb);border-bottom:1px solid #241e1a12}
 .ctabs::-webkit-scrollbar{display:none}
-.ctabs button{flex:0 0 auto;min-height:44px;padding:10px 15px;border:1px solid #ded4c8;border-radius:5px;background:#fffdf8;color:#352b24;font-size:14px;white-space:nowrap}
+.ctabs button{flex:0 0 auto;min-height:44px;padding:10px 15px;border:1px solid #ded4c8;border-radius:5px;background:#fffdf8;color:#352b24;font-size:16px;white-space:nowrap}
 .ctabs button.on{background:var(--brand,#a83b25);border-color:var(--brand,#a83b25);color:white}
 .ctabs.pages{top:62px;z-index:7}
-.soundbtn{min-height:48px;padding:12px 16px;border-radius:5px;font-size:14px}
+.soundbtn{min-height:48px;padding:12px 16px;border-radius:5px;font-size:16px}
 .clist{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
 .ord,.mbox{border:1px solid #e4dbd0;border-radius:7px;padding:16px;background:#fffdf8;box-shadow:0 3px 16px #241e1a08}
 .ord.new{border:1px solid #bd4b2e;background:#fff8f1}
 .ohead{gap:12px;padding-bottom:10px;border-bottom:1px solid #eee5da}
 .ohead b{font-size:20px}
-.ord p{font-size:14px;line-height:1.65}
+.ord p{font-size:16px;line-height:1.65}
 .ord ul{font-size:15px;line-height:1.7}
-.ord .cta,.ord .cancel,.ord .cwa{min-height:46px;font-size:14px;border-radius:5px}
+.ord .cta,.ord .cancel,.ord .cwa{min-height:46px;font-size:16px;border-radius:5px}
 .ord .cta{margin-top:12px}
-.cwa,.big{padding:13px 15px;font-size:14px;border-radius:5px}
+.cwa,.big{padding:13px 15px;font-size:16px;border-radius:5px}
 .mbox{margin:14px 0;padding:16px}
 .mbox h2{font-size:19px;line-height:1.35;margin:0 0 12px}
-.mbox p{font-size:14px;line-height:1.65}
-.mbox label{margin:10px 0;font-size:13px}
+.mbox p{font-size:16px;line-height:1.65}
+.mbox label{margin:10px 0;font-size:15px}
 .mbox input:not([type=checkbox]),.mbox select,.mbox textarea{min-height:46px;padding:11px 12px;border:1px solid #d9d0c5;border-radius:5px;font-size:16px}
 .mbox .cta{min-height:46px;margin-top:12px;border-radius:5px}
 .mrowa{gap:10px;padding:13px 0;border-color:#eee5da}
 .mrowa>div{min-width:0}
 .mrowa button,.mbox button{min-height:40px}
 .assign select{min-height:46px;border-radius:5px;font-size:15px}
-.rcard{padding:15px;border-radius:7px;border:1px solid #e4dbd0;background:#fffdf8;font-size:14px;line-height:1.7}
+.rcard{padding:15px;border-radius:7px;border:1px solid #e4dbd0;background:#fffdf8;font-size:16px;line-height:1.7}
 .rcard b{font-size:19px}
 .cempty{padding:48px 16px;font-size:15px}
-.feebox{font-size:14px}
+.feebox{font-size:16px}
 .bars{gap:10px;margin-top:12px}
-.bars div{grid-template-columns:minmax(75px,100px) minmax(0,1fr) 48px;gap:9px;font-size:13px}
+.bars div{grid-template-columns:minmax(75px,100px) minmax(0,1fr) 48px;gap:9px;font-size:15px}
 .bars i{height:14px;border-radius:3px}
 .owner{font-size:16px;line-height:1.6}
-.ctabs.pages button{font-size:14px;padding:10px 13px}
+.ctabs.pages button{font-size:16px;padding:10px 13px}
 @media(max-width:650px){
  .cashier{padding-inline:12px;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
  .chead{align-items:center;min-height:58px}
  .chead>b{font-size:16px}
  .chead>span{gap:6px}
- .chead .ghost.sm{padding:8px 10px;font-size:12px}
+ .chead .ghost.sm{padding:8px 10px;font-size:15px}
  .ctabs{margin-inline:-2px;gap:6px}
- .ctabs button{min-height:43px;padding:9px 12px;font-size:13px}
+ .ctabs button{min-height:43px;padding:9px 12px;font-size:15px}
  .ctabs.pages{top:58px}
  .clist{grid-template-columns:1fr;gap:11px}
  .ord,.mbox{padding:13px;border-radius:7px}
  .ohead b{font-size:19px}
- .ord ul{font-size:14px}
+ .ord ul{font-size:16px}
  .mbox h2{font-size:18px}
  .mrowa{align-items:stretch}
  .mrowa>div{flex-basis:100%}
  .mrowa button{flex:1}
  .bars div{grid-template-columns:76px minmax(0,1fr) 42px;gap:6px}
  .bars div>span:first-child{overflow-wrap:anywhere}
- .big{font-size:14px}
+ .big{font-size:16px}
 }
 @media(max-width:370px){
- .ctabs button{padding-inline:10px;font-size:12px}
- .chead>b{font-size:14px}
+ .ctabs button{padding-inline:10px;font-size:15px}
+ .chead>b{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.cashier *{scroll-behavior:auto!important}}

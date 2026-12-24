@@ -33,7 +33,7 @@
 .rcard b{font-size:1.3rem}
 .big{display:block;width:100%;box-sizing:border-box;padding:18px;margin-top:10px;font-size:1.2rem;text-align:center;text-decoration:none}
 .slip{display:none}
-@media print{body *{visibility:hidden}.slip{display:block;position:absolute;top:0;right:0;width:72mm;color:#000;font-size:13px}.slip,.slip *{visibility:visible}}
+@media print{body *{visibility:hidden}.slip{display:block;position:absolute;top:0;right:0;width:72mm;color:#000;font-size:15px}.slip,.slip *{visibility:visible}}
 .bars{display:grid;gap:4px}
 .bars div{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center}
 .bars i{display:block;height:12px;border-radius:6px;background:var(--brand)}

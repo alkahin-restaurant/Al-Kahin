@@ -30,7 +30,9 @@ export function Header({onOrder,onHome}){return <header className="top">
 </header>}
 
 export default function App(){
-  const [cart,setCart]=useState({}),[notes,setNotes]=useState({})
+  const stored=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}}
+  const [cart,setCart]=useState(()=>stored('kahin_cart')),[notes,setNotes]=useState(()=>stored('kahin_notes'))
+  useEffect(()=>{try{localStorage.setItem('kahin_cart',JSON.stringify(cart));localStorage.setItem('kahin_notes',JSON.stringify(notes))}catch{}},[cart,notes])
   const [view,setView]=useState('home'),[cat,setCat]=useState(categories[0].id)
   const [mode,setMode]=useState('delivery'),[pick,setPick]=useState(null)
   const [sheet,setSheet]=useState(false),[order,setOrder]=useState(null),[q,setQ]=useState('')
@@ -52,7 +54,9 @@ export default function App(){
   useEffect(()=>{if(view!=='status'||!online||!order?.token)return
     const tick=()=>getOrder(order.token).then(r=>{if(!r)return;setOrders(p=>{const all=p.map(o=>o.id===order.id?{...o,status:MAP[r.status]??o.status,rated:r.rated,cancelled:r.status==='cancelled'}:o);saveOrders(all);return all})}).catch(()=>{})
     tick();const t=setInterval(tick,10000);return()=>clearInterval(t)},[view,order?.token])
-  useEffect(()=>{try{if(view==='status'&&order)history.replaceState(null,'','#order-'+(order.token||order.id));else if(location.hash.startsWith('#order-'))history.replaceState(null,'',location.pathname+location.search)}catch{}},[view,order])
+  useEffect(()=>{if(history.state?.v===view)return;view==='home'?history.replaceState(null,''):history.pushState({v:view},'')},[view])
+  useEffect(()=>{const pop=e=>setView(e.state?.v||'home');addEventListener('popstate',pop);return()=>removeEventListener('popstate',pop)},[])
+  useEffect(()=>{try{if(view==='status'&&order)history.replaceState(history.state,'','#order-'+(order.token||order.id));else if(location.hash.startsWith('#order-'))history.replaceState(history.state,'',location.pathname+location.search)}catch{}},[view,order])
   useEffect(()=>{window.scrollTo(0,0)},[view])
   const lines=useMemo(()=>Object.entries(cart).flatMap(([key,q])=>{const [id,names]=JSON.parse(key),i=items.find(x=>x.id===id);if(!i)return[]
     const ch=(i.options||[]).filter(o=>names.includes(o.name)),opts=ch.map(o=>o.name)
@@ -77,7 +81,7 @@ export default function App(){
   const picker=pick&&<Picker item={pick} fmt={fmt} onClose={()=>setPick(null)} onAdd={opts=>{add(keyOf(pick.id,opts));setPick(null)}}/>
   if(view==='home')return <Landing go={(v,m)=>{if(m)setMode(m);setView(v)}}/>
   if(view==='status'&&cur)return <Status o={cur} onHome={home} onMenu={()=>setView('menu')} onReorder={()=>reorder(cur)} advance={()=>advance(cur.id)}/>
-  if(view==='checkout')return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={open} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
+  if(view==='checkout'&&lines.length)return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={open} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
 
   const term=q.trim()
   const found=term?items.filter(i=>(i.name+i.desc).includes(term)):[]
@@ -94,7 +98,7 @@ export default function App(){
   return <>
     <Header onOrder={()=>go(categories[0].id)} onHome={home}/>
     {!open&&<div className="closed" role="status">المطعم مقفول الحين. نفتح يوميا الساعة {hour12(S.openHour)}.</div>}
-    {last&&<div className="lastorder"><div><b>طلبك الأخير #{last.id.toLocaleString('ar-EG')}</b><small>{(last.pickup?PSTEPS:STEPS)[last.status]}</small></div>
+    {last&&<div className="lastorder"><div><b>طلبك الأخير #{last.id.toLocaleString('ar-EG',{useGrouping:false})}</b><small>{(last.pickup?PSTEPS:STEPS)[last.status]}</small></div>
       <div><button className="ghost sm" onClick={()=>{setOrder(last);setView('status')}}>تابع</button><button className="ghost sm" onClick={()=>reorder(last)}>اطلب تاني</button></div></div>}
     {deal&&<Deal item={deal} fmt={fmt} action={open?'أضف للسلة':'مقفول'} disabled={!open} onClick={()=>addItem(deal)}/>}
     <div className="searchbar"><input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="دوّر على وجبة…" aria-label="بحث"/></div>
@@ -181,7 +185,7 @@ function Status({o,onHome,onMenu,onReorder,advance}){
   const t=new Date(o.at).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})
   const st=i=>(i<o.status||o.status===3)?'done':i===o.status?'now':''
   return <><Header onOrder={onMenu} onHome={onHome}/><div className="page">
-    <h1 className="ph">طلب رقم {o.id.toLocaleString('ar-EG')}</h1>
+    <h1 className="ph">طلب رقم {o.id.toLocaleString('ar-EG',{useGrouping:false})}</h1>
     {o.cancelled?<p className="feebox bad">تم إلغاء الطلب. كلّمنا في واتساب لو في استفسار.</p>:<p className="stnote">{(o.pickup?PNOTE:NOTE)[o.status]}</p>}
     <ol className="steps">{(o.pickup?PSTEPS:STEPS).map((s,i)=><li key={i} className={st(i)}><i>{st(i)==='done'?'✓':(i+1).toLocaleString('ar-EG')}</i><span>{s}{i===0&&<small> · {t}</small>}</span></li>)}</ol>
     {o.status===3&&!o.cancelled&&(!online||o.token)&&<Rate o={o} done={online?o.rated:demoRatings().some(r=>r.order_id===o.id)}/>}

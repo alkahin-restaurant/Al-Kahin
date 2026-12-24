@@ -1,4 +1,4 @@
-import logo from './assets/burger.png'
+import logo from './assets/logo.png'
 import heroVideo from './assets/hero.mp4'
 // كل ما يخص المطعم هنا. غيّره لمطعم آخر بدون لمس باقي الكود.
 export const settings = {
@@ -36,5 +36,5 @@ export const settings = {
     { text: 'الأسعار معقولة والكمية كويسة. الطلب من الموقع كان سهل جدا.', name: 'زبون تجريبي ٢' },
     { text: 'أحلى كبدة جربتها في أم درمان.', name: 'زبون تجريبي ٣' },
   ],
-  colors: { card: '#fffdf8', hot: '#bd4b2e', gold: '#e9b949', brand: '#a83b25', dark: '#211b17', soft: '#eee5d8', pink: '#f1e3d9', mint: '#e9e3d6', bg: '#f7f3eb' },
+  colors: { card: '#fffdf8', hot: '#d7141a', gold: '#e9b949', brand: '#c41218', dark: '#211b17', soft: '#eee5d8', pink: '#f1e3d9', mint: '#e9e3d6', bg: '#f7f3eb' },
 }

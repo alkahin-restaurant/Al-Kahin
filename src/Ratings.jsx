@@ -16,7 +16,7 @@ export default function Ratings() {
     {err && <p className="feebox bad">{err}</p>}
     {list === null ? <p className="cempty">جاري التحميل…</p> : !list.length ? <p className="cempty">لسه ما في تقييمات.</p> :
       sorted.map(r => <div key={r.order_id} className={'mbox' + (r.stars <= 2 ? ' low' : '')}>
-        <div className="sum"><b>{'★'.repeat(r.stars) + '☆'.repeat(5 - r.stars)}</b><span>طلب #{r.order_id.toLocaleString('ar-EG')}</span></div>
+        <div className="sum"><b>{'★'.repeat(r.stars) + '☆'.repeat(5 - r.stars)}</b><span>طلب #{r.order_id.toLocaleString('ar-EG',{useGrouping:false})}</span></div>
         {r.phone && <p><a dir="ltr" href={'tel:' + r.phone}>{r.phone}</a></p>}
         {r.comment && <><p>{r.comment}</p>
           <button className="ghost sm" disabled={busy} onClick={() => save(r.order_id, { approved: !r.approved })}>{r.approved ? 'إخفاء من الموقع' : 'انشر في الموقع'}</button>{' '}
