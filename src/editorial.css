@@ -384,3 +384,64 @@
 @media (prefers-reduced-motion:reduce) {
   .kahin-editorial.v3 *, .kahin-editorial.v3 *::before, .kahin-editorial.v3 *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
 }
+
+
+/* 3.7 — tighter hero proportions and clearer first-screen hierarchy */
+.v3 .v3-hero {
+  min-height: 570px;
+  height: min(700px, calc(100svh - 101px));
+}
+@media (max-width: 800px) {
+  .v3 .v3-hero {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  .v3 .v3-hero .ed-hero-image {
+    height: clamp(215px, 58vw, 270px) !important;
+    max-height: 270px;
+  }
+  .v3 .v3-hero .ed-hero-content {
+    margin: 0 !important;
+    padding: 20px 18px 21px !important;
+  }
+  .v3 .v3-hero .ed-kicker {
+    margin: 0 0 9px !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+  .v3 .v3-hero .ed-hero h1 {
+    margin: 0 0 10px !important;
+    font-size: clamp(39px, 10.7vw, 52px) !important;
+    line-height: 1.04 !important;
+    letter-spacing: -.045em !important;
+  }
+  .v3 .v3-hero .ed-hero h1 em { margin-top: 0 !important; }
+  .v3 .v3-hero .ed-hero-desc {
+    margin: 0 !important;
+    max-width: 38rem !important;
+    font-size: 15px !important;
+    line-height: 1.65 !important;
+  }
+  .v3 .v3-hero .ed-hero-buttons {
+    display: grid !important;
+    grid-template-columns: 1.1fr 1fr !important;
+    gap: 9px !important;
+    margin-top: 16px !important;
+  }
+  .v3 .v3-hero .ed-hero-buttons button {
+    min-height: 49px !important;
+    padding: 10px 9px !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+  }
+  .v3 .v3-hero .ed-hero-bottom { display: none !important; }
+  .v3 .ed-mobile-order { min-height: 48px !important; }
+}
+@media (max-width: 390px) {
+  .v3 .v3-hero .ed-hero-image { height: 215px !important; }
+  .v3 .v3-hero .ed-hero-content { padding: 18px 16px 19px !important; }
+  .v3 .v3-hero .ed-hero h1 { font-size: 39px !important; }
+  .v3 .v3-hero .ed-hero-desc { font-size: 14px !important; }
+  .v3 .v3-hero .ed-hero-buttons button { font-size: 12px !important; }
+}
