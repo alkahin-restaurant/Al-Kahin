@@ -79,7 +79,14 @@ export default function App(){
   // صنف ليه خيارات يفتح نافذة الاختيار، غير كده ينضاف طوالي
   const addItem=i=>i.options?.length?setPick(i):add(keyOf(i.id))
   const picker=pick&&<Picker item={pick} fmt={fmt} onClose={()=>setPick(null)} onAdd={opts=>{add(keyOf(pick.id,opts));setPick(null)}}/>
-  if(view==='home')return <Landing go={(v,m)=>{if(m)setMode(m);setView(v)}}/>
+  const icon=d=><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d}/></svg>
+  const tabs=<nav className="bnav">
+    <button className={view==='home'?'on':''} onClick={()=>{setView('home');scrollTo(0,0)}}>{icon('M3 11l9-8 9 8M5 10v10h14V10')}الرئيسية</button>
+    <button className={view==='menu'?'on':''} onClick={()=>setView('menu')}>{icon('M4 6h16M4 12h16M4 18h16')}المنيو</button>
+    <button onClick={()=>{setView('menu');setSheet(true)}}>{icon('M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2')}السلة{count>0&&<em>{count.toLocaleString('ar-EG')}</em>}</button>
+    <a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noreferrer">{icon('M21 12a8 8 0 01-12 7l-5 1 1-5a8 8 0 1116-3z')}واتساب</a>
+  </nav>
+  if(view==='home')return <><Landing go={(v,m)=>{if(m)setMode(m);setView(v)}}/>{tabs}</>
   if(view==='status'&&cur)return <Status o={cur} onHome={home} onMenu={()=>setView('menu')} onReorder={()=>reorder(cur)} advance={()=>advance(cur.id)}/>
   if(view==='checkout'&&lines.length)return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={open} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
 
@@ -122,6 +129,7 @@ export default function App(){
         <div className="sum tot"><span>الإجمالي بدون التوصيل</span><b>{fmt(sub)}</b></div>
         <button className="cta" disabled={!open} onClick={()=>{setSheet(false);setView('checkout')}}>{open?'إتمام الطلب':'المطعم مقفول الحين'}</button></>}
     </div></div>}
+    {tabs}
     {picker}
   </>
 }

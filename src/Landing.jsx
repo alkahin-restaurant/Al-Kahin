@@ -83,13 +83,12 @@ export default function Landing({ go }) {
 
   const jump = id => { setMenuOpen(false); document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' }) }
   return <div className="kahin-editorial v3" dir={en ? 'ltr' : 'rtl'}>
-    <div className="ed-topline"><span>AL KAHIN · FOOD</span><span>{en ? 'BAHRI · SUDAN' : 'بحري · السودان'}</span></div>
-    <header className="ed-nav">
+        <header className="ed-nav">
       <button className="ed-brand" onClick={() => jump('home')} aria-label="Al Kahin home"><img className="ed-logo" src={S.logo} alt=""/><b>{S.name}</b></button>
       <nav className="ed-nav-links"><button className={active==='home'?'active':''} onClick={() => jump('home')}>{en?'HOME':'الرئيسية'}</button><button className={active==='favourites'?'active':''} onClick={() => jump('favourites')}>{en?'FAVOURITES':'اختياراتنا'}</button><button className={active==='story'?'active':''} onClick={() => jump('story')}>{en?'OUR STORY':'حكايتنا'}</button><button onClick={() => go('menu')}>{t.menu}</button></nav>
-      <div className="ed-nav-actions"><button className="ed-lang" onClick={() => setLang(en?'ar':'en')}>{en?'عربي':'EN'}</button><button className="ed-order" onClick={() => go('menu')}>{t.order}</button><button className="ed-menu-toggle" onClick={() => setMenuOpen(v=>!v)} aria-label="Toggle navigation">{menuOpen?'×':'☰'}</button></div>
+      <div className="ed-nav-actions"><button className="ed-order" onClick={() => go('menu')}>اطلب الآن</button></div>
     </header>
-    {menuOpen && <div className="ed-mobile-menu"><button onClick={()=>jump('home')}>{en?'HOME':'الرئيسية'}</button><button onClick={()=>jump('favourites')}>{t.signature}</button><button onClick={()=>jump('story')}>{en?'OUR STORY':'حكايتنا'}</button><button onClick={()=>go('menu')}>{t.menu}</button></div>}
+    
     <main>
       <section className="ed-hero v3-hero" id="home">
         <div className="ed-hero-image">{S.heroVideo?<video src={S.heroVideo} autoPlay muted loop playsInline/>:<Photo item={heroItem}/>}</div><div className="ed-hero-shape" />
@@ -108,6 +107,5 @@ export default function Landing({ go }) {
       <section className="ed-visit v3-visit" id="visit" data-reveal><div><span className="ed-index">{en?'FIND US':'موقعنا'}</span><h2>{t.visit}<br/><em>{t.visit2}</em></h2><p>{S.address}</p><div className="ed-visit-meta"><span><small>{t.hours}</small><b>{S.hours}</b></span><span><small>{t.contact}</small><b dir="ltr">{S.phone}</b></span></div><button onClick={()=>go('menu')}>{t.order}</button></div><div className="ed-visit-art"><img src={S.logo} alt={S.name}/></div></section>
     </main>
     <footer className="ed-footer v3-footer"><b>AL KAHIN<span>.</span></b><span>{t.footer}</span><small>© {new Date().getFullYear()} AL KAHIN</small></footer>
-    <button className={`ed-mobile-order${showFloatingOrder ? ' is-visible' : ''}`} onClick={()=>go('menu')} aria-label={en ? 'Order now' : 'اطلب الآن'}>{en ? 'ORDER NOW' : 'اطلب الآن'}</button>
-  </div>
+      </div>
 }

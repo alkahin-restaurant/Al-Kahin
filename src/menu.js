@@ -15,10 +15,10 @@ export const categories = [
 ]
 
 export const items = [
-  { id: 1, cat: 'shawarma', name: 'شاورما دجاج', desc: 'دجاج شاورما ملفوف في خبز صاج، مع بطاطس ومخلل وثومية.', price: 4500, icon: '🌯', imgs: [sh1, sh2], popular: true },
-  { id: 2, cat: 'grill', name: 'أقاشي', desc: 'أقاشي لحم مشوي، يتقدّم مع سلطة وصلصة البيت.', price: 9000, icon: '🍢', imgs: [okashi] },
-  { id: 3, cat: 'grill', name: 'كبدة', desc: 'كبدة بالبصل والبهارات، على الطريقة السودانية.', price: 6000, icon: '🥘', imgs: [kebda] },
-  { id: 4, cat: 'fast', name: 'برجر لحم', desc: 'برجر لحم مشوي مع شيدر وخس وطماطم وبصل.', price: 5500, icon: '🍔', imgs: [burger], fit: 'contain', popular: true },
+  { id: 1, cat: 'shawarma', name: 'شاورما دجاج', desc: 'دجاج شاورما ملفوف في خبز صاج، مع بطاطس ومخلل وثومية.', price: 8000, icon: '🌯', imgs: [sh1, sh2], popular: true },
+  { id: 2, cat: 'grill', name: 'أقاشي', desc: 'أقاشي لحم مشوي، يتقدّم مع سلطة وصلصة البيت.', price: 7000, icon: '🍢', imgs: [okashi] },
+  { id: 3, cat: 'grill', name: 'كبدة', desc: 'كبدة بالبصل والبهارات، على الطريقة السودانية.', price: 12000, icon: '🥘', imgs: [kebda] },
+  { id: 4, cat: 'fast', name: 'برجر لحم', desc: 'برجر لحم مشوي مع شيدر وخس وطماطم وبصل.', price: 10000, icon: '🍔', imgs: [burger], fit: 'contain', popular: true },
   { id: 5, cat: 'fast', name: 'بيتزا دجاج', desc: 'بيتزا بالدجاج المتبّل والموزاريلا والبصل الأحمر والكزبرة.', price: 8500, icon: '🍕', imgs: [pizza], popular: true },
   { id: 6, cat: 'fast', name: 'فطيرة شامية', desc: 'فطيرة من الفرن بحشوة الجبن والدجاج.', price: 4000, icon: '🥟', imgs: [fatira] },
   { id: 7, cat: 'drinks', name: 'ليمون بالنعناع', desc: 'ليمون ونعناع، يتقدّم بارد.', price: 2000, icon: '🍋', imgs: [] },

@@ -205,3 +205,17 @@
 body{font-size:17px;line-height:1.7}.info p{font-size:15px!important}.info h3{font-size:18px!important}.info .row>b{font-size:17px!important}.add{font-size:16px!important;min-height:44px}
 .kahin-editorial .ed-dish-meta p{font-size:15px!important}.kahin-editorial .ed-dish-meta h3{font-size:19px!important}
 h1,h1 em,h2,h2 em,h3,.ph{font-weight:800!important}.ed-topline{display:none}.kahin-editorial .ed-brand b{font-size:22px!important}
+
+.bnav{display:none}
+.kahin-editorial .ed-nav .ed-order,.top .pill{background:#d7141a!important;border-color:#d7141a!important;color:#fff!important;border-radius:999px;padding-inline:22px;font-size:16px!important;font-weight:800}
+@media(max-width:760px){
+.bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:90;inset-inline:0;bottom:0;background:#fffdf8;border-top:1px solid #e6dccb;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bnav button,.bnav a{position:relative;display:grid;justify-items:center;gap:3px;min-height:54px;background:none;border:0;color:#6a5f55;font:700 13px Almarai,sans-serif;text-decoration:none}
+.bnav .on{color:#d7141a}
+.bnav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bnav em{position:absolute;top:0;left:calc(50% - 24px);min-width:20px;border-radius:99px;background:#d7141a;color:#fff;font-style:normal;font-size:12px;line-height:20px}
+.wa,.top .pill{display:none!important}
+.bar{bottom:calc(78px + env(safe-area-inset-bottom))!important}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+.veil{z-index:100!important}
+}
