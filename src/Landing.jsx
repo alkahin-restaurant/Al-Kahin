@@ -106,6 +106,6 @@ export default function Landing({ go }) {
       <section className="ed-visit v3-visit" id="visit" data-reveal><div><span className="ed-index">05 — FIND YOUR WAY</span><h2>{t.visit}<br/><em>{t.visit2}</em></h2><p>{S.address}</p><div className="ed-visit-meta"><span><small>{t.hours}</small><b>{S.hours}</b></span><span><small>{t.contact}</small><b dir="ltr">{S.phone}</b></span></div><button onClick={()=>go('menu')}>{t.order}</button></div><div className="ed-visit-art"><span>GOOD<br/>FOOD</span><b>GOOD<br/>MOOD.</b><i></i></div></section>
     </main>
     <footer className="ed-footer v3-footer"><b>AL KAHIN<span>.</span></b><span>{t.footer}</span><small>© {new Date().getFullYear()} AL KAHIN</small></footer>
-    <button className="ed-mobile-order" onClick={()=>go('menu')}>{t.order}</button>
+    <button className="ed-mobile-order" onClick={()=>go('menu')}>{en ? 'ORDER NOW' : 'اطلب الآن'}</button>
   </div>
 }
