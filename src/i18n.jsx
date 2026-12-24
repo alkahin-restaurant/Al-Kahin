@@ -74,6 +74,16 @@ const D=`اطلب الآن=Order now
 أرسل التقييم=Send rating
 شكرا على تقييمك=Thanks for your rating!
 شاورما=Shawarma
+واتساب=WhatsApp
+· للاستفسار=· Contact
+🛵 توصيل=🛵 Delivery
+🛍️ استلام=🛍️ Pickup
+(كاش عند الاستلام=(cash on delivery)
+كلّم المطعم في واتساب=WhatsApp the restaurant
+للعرض فقط: تقدّم الحالة ←=Demo only: advance status
+الكاهن=Al Kahin
+بحري، الكدرو، جنوب آخر محطة=Bahri, Al Kadaro, south of the last station
+يوميا من ٨ صباحا إلى ١١ مساء=Daily, 8 AM to 11 PM
 مشاوي وكبدة=Grills & liver
 برجر وبيتزا وفطاير=Burgers, pizza & pastries
 مشروبات=Drinks`
@@ -81,8 +91,8 @@ const key=s=>s.trim().replace(/[).:؟!… ]+$/,'')
 const EN=Object.fromEntries(D.split('\n').map(l=>l.split('=')))
 const names=['Chicken shawarma|Saj wrap with fries, pickles and garlic sauce.','Agashi|Grilled meat with salad and house sauce.','Kebda|Sudanese-style liver with onions and spices.','Beef burger|Cheddar, lettuce, tomato and onion.','Chicken pizza|Chicken, mozzarella, red onion and coriander.','Shami fatira|Oven pastry with cheese and chicken.','Mint lemonade|Served cold.','Mango juice|Mango juice.','Bottled water|Small bottle.']
 items.forEach(i=>{const v=names[i.id-1];if(v){const[n,d]=v.split('|');EN[i.name]=n;EN[key(i.desc)]=d}})
-const tr=s=>{const k=key(s);const v=EN[k]??k.replace(/^السلة \((.+)\)$/,'Cart ($1)').replace(/^أضف للسلة ·/,'Add to cart ·')
-  const out=(v===k?s:v).replace(/ج\.س\.?/g,'SDG').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/٬/g,',');return out}
+const tr=s=>{const k=key(s);const v=EN[k]??k.replace(/^السلة \((.+)$/,'Cart ($1)').replace(/ م$/,' PM').replace(/ ص$/,' AM').replace(/^أضف للسلة ·/,'Add to cart ·').replace(/الكاهن · للاستفسار/,'Al Kahin · Contact').replace(/شاورما|مشاوي|برجر|الكاهن/g,w=>s.includes('●')?{'شاورما':'Shawarma','مشاوي':'Grills','برجر':'Burgers','الكاهن':'Al Kahin'}[w]:w)
+  const out=(v===k?s:s.match(/^\s*/)[0]+v+s.match(/\s*$/)[0]).replace(/ج\.س\.?/g,'SDG').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/٬/g,',');return out}
 let lang='ar';try{lang=localStorage.getItem('lang')||'ar'}catch{}
 const subs=new Set()
 function put(o,p){const c=o[p];if(c==null)return;const m=o['__'+p]

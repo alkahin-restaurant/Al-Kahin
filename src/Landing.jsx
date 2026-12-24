@@ -34,7 +34,7 @@ export default function Landing({ go }) {
     window.addEventListener('scroll', onScroll, { passive: true }); return () => window.removeEventListener('scroll', onScroll)
   }, [])
   const en = lang === 'en'
-  const featured = useMemo(() => S.featured.map(id => items.find(i => i.id === id)).filter(Boolean).slice(0, 4), [])
+  const featured = S.featured.map(id => items.find(i => i.id === id)).filter(Boolean).slice(0, 4)
   const heroItem = items.find(i => i.id === 1) || featured[0]
   const deal = items.find(i => i.deal && !i.soldOut)
   const reviews = rv?.comments.length ? rv.comments.map(c => ({ text: c.text, name: '★'.repeat(c.stars) })) : []
