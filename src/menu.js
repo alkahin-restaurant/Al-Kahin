@@ -14,6 +14,10 @@ import grill from './assets/grill.jpg'
 import banana from './assets/banana.jpg'
 import guava from './assets/guava.jpg'
 import crispy from './assets/crispy.jpg'
+import pizzaChicken from './assets/pizza-chicken.jpg'
+import mangoMilk from './assets/mango-milk.jpg'
+import shawarmaRegular from './assets/shawarma-regular.jpg'
+import shawarmaJumbo from './assets/shawarma-jumbo.jpg'
 
 export const categories = [
   { id: 'pizza', name: 'بيتزا' },
@@ -27,11 +31,11 @@ const sizes = [size('صغيرة', 0), size('وسط', 5000), size('كبيرة', 1
 // ملاحظة: كثير من الأسعار تقريبية، راجعها
 export const items = [
   { id: 1, cat: 'pizza', key: "pizza", name: 'بيتزا الكاهن مكس', desc: '', price: 35000, icon: '🍕', imgs: [pizza], popular: true, options: sizes },
-  { id: 2, cat: 'pizza', key: "pizza", name: 'بيتزا بالفراخ', desc: '', price: 35000, icon: '🍕', imgs: [pizza], popular: true, options: sizes },
+  { id: 2, cat: 'pizza', key: "pizzaChicken", name: 'بيتزا بالفراخ', desc: '', price: 35000, icon: '🍕', imgs: [pizzaChicken], popular: true, options: sizes },
   { id: 3, cat: 'pizza', key: "pizza", name: 'بيتزا بالحمة', desc: '', price: 35000, icon: '🍕', imgs: [pizza], options: sizes },
   { id: 4, cat: 'pizza', key: "pizza", name: 'بيتزا هوت دوق', desc: '', price: 35000, icon: '🍕', imgs: [pizza], options: sizes },
-  { id: 5, cat: 'sand', key: "shawarma", name: 'شاورما عادي', desc: '', price: 8000, icon: '🌯', imgs: [sh1, sh2], popular: true },
-  { id: 6, cat: 'sand', key: "shawarma", name: 'شاورما جامبو', desc: '', price: 12000, icon: '🌯', imgs: [sh1, sh2] },
+  { id: 5, cat: 'sand', key: "shawarmaRegular", name: 'شاورما عادي', desc: '', price: 8000, icon: '🌯', imgs: [shawarmaRegular], popular: true },
+  { id: 6, cat: 'sand', key: "shawarmaJumbo", name: 'شاورما جامبو', desc: '', price: 12000, icon: '🌯', imgs: [shawarmaJumbo] },
   { id: 7, cat: 'sand', key: "crispy", name: 'كرسبي', desc: '', price: 10000, icon: '🍗', imgs: [crispy] },
   { id: 8, cat: 'sand', key: "okashi", name: 'أقاشي عادي', desc: '', price: 7000, icon: '🍢', imgs: [okashi] },
   { id: 9, cat: 'sand', key: "okashi", name: 'أقاشي جامبو', desc: '', price: 10000, icon: '🍢', imgs: [okashi] },
@@ -39,7 +43,7 @@ export const items = [
   { id: 11, cat: 'grill', key: "grill", name: 'نص مشوي', desc: '', price: 30000, icon: '🍗', imgs: [grill] },
   { id: 12, cat: 'grill', key: "grill", name: 'كيلو مشوي', desc: '', price: 55000, icon: '🍗', imgs: [grill] },
   { id: 13, cat: 'juice', key: "mango", name: 'منقة سادة', desc: '', price: 5000, icon: '🥭', imgs: [mango] },
-  { id: 14, cat: 'juice', key: "mango", name: 'منقة باللبن', desc: '', price: 7000, icon: '🥭', imgs: [mango] },
+  { id: 14, cat: 'juice', key: "mangoMilk", name: 'منقة باللبن', desc: '', price: 7000, icon: '🥭', imgs: [mangoMilk] },
   { id: 15, cat: 'juice', key: "strawberry", name: 'فراولة باللبن', desc: '', price: 10000, icon: '🍓', imgs: [strawberry] },
   { id: 16, cat: 'juice', key: "orange", name: 'برتقال', desc: '', price: 5000, icon: '🍊', imgs: [orange], popular: true },
   { id: 17, cat: 'juice', key: "lemon", name: 'ليمون بالنعناع', desc: '', price: 3000, icon: '🍋', imgs: [lemon] },
@@ -51,7 +55,7 @@ export const items = [
 export const art = {
   shawarma: { imgs: [sh1, sh2], icon: '🌯' }, okashi: { imgs: [okashi], icon: '🍢' }, kebda: { imgs: [kebda], icon: '🥘' },
   burger: { imgs: [burger], icon: '🍔', fit: 'contain' }, pizza: { imgs: [pizza], icon: '🍕' }, fatira: { imgs: [fatira], icon: '🥟' },
-  banana: { imgs: [banana], icon: '🍌' }, orange: { imgs: [orange], icon: '🍊' }, strawberry: { imgs: [strawberry], icon: '🍓' }, lemon: { imgs: [lemon], icon: '🍋' }, mango: { imgs: [mango], icon: '🥭' }, water: { icon: '💧' }, guava: { imgs: [guava], icon: '🥤' }, grill: { imgs: [grill], icon: '🍗' }, crispy: { imgs: [crispy], icon: '🍗' },
+  banana: { imgs: [banana], icon: '🍌' }, orange: { imgs: [orange], icon: '🍊' }, strawberry: { imgs: [strawberry], icon: '🍓' }, lemon: { imgs: [lemon], icon: '🍋' }, mango: { imgs: [mango], icon: '🥭' }, water: { icon: '💧' }, pizzaChicken: { imgs: [pizzaChicken], icon: '🍽️' }, mangoMilk: { imgs: [mangoMilk], icon: '🍽️' }, shawarmaRegular: { imgs: [shawarmaRegular], icon: '🍽️' }, shawarmaJumbo: { imgs: [shawarmaJumbo], icon: '🍽️' }, guava: { imgs: [guava], icon: '🥤' }, grill: { imgs: [grill], icon: '🍗' }, crispy: { imgs: [crispy], icon: '🍗' },
 }
 
 // يستبدل المنيو التجريبي بالمنيو الحقيقي من قاعدة البيانات

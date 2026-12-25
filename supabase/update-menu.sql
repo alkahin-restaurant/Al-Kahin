@@ -14,11 +14,11 @@ begin
 
   for r in select * from (values
     ('بيتزا', 'بيتزا الكاهن مكس', 35000, 'pizza', true, 1, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
-    ('بيتزا', 'بيتزا بالفراخ', 35000, 'pizza', true, 2, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
+    ('بيتزا', 'بيتزا بالفراخ', 35000, 'pizzaChicken', true, 2, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
     ('بيتزا', 'بيتزا بالحمة', 35000, 'pizza', false, 3, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
     ('بيتزا', 'بيتزا هوت دوق', 35000, 'pizza', false, 4, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
-    ('سندوتشات', 'شاورما عادي', 8000, 'shawarma', true, 5, '[]'),
-    ('سندوتشات', 'شاورما جامبو', 12000, 'shawarma', false, 6, '[]'),
+    ('سندوتشات', 'شاورما عادي', 8000, 'shawarmaRegular', true, 5, '[]'),
+    ('سندوتشات', 'شاورما جامبو', 12000, 'shawarmaJumbo', false, 6, '[]'),
     ('سندوتشات', 'كرسبي', 10000, 'crispy', false, 7, '[]'),
     ('سندوتشات', 'أقاشي عادي', 7000, 'okashi', false, 8, '[]'),
     ('سندوتشات', 'أقاشي جامبو', 10000, 'okashi', false, 9, '[]'),
@@ -26,7 +26,7 @@ begin
     ('مشويات', 'نص مشوي', 30000, 'grill', false, 11, '[]'),
     ('مشويات', 'كيلو مشوي', 55000, 'grill', false, 12, '[]'),
     ('عصائر', 'منقة سادة', 5000, 'mango', false, 13, '[]'),
-    ('عصائر', 'منقة باللبن', 7000, 'mango', false, 14, '[]'),
+    ('عصائر', 'منقة باللبن', 7000, 'mangoMilk', false, 14, '[]'),
     ('عصائر', 'فراولة باللبن', 10000, 'strawberry', false, 15, '[]'),
     ('عصائر', 'برتقال', 5000, 'orange', true, 16, '[]'),
     ('عصائر', 'ليمون بالنعناع', 3000, 'lemon', false, 17, '[]'),
