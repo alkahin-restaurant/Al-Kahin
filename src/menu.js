@@ -6,31 +6,48 @@ import okashi from './assets/okashi.jpg'
 import kebda from './assets/kebda.jpg'
 import sh1 from './assets/shawarma1.jpg'
 import sh2 from './assets/shawarma2.jpg'
+import mango from './assets/juice-mango.jpg'
+import strawberry from './assets/juice-strawberry.jpg'
+import orange from './assets/juice-orange.jpg'
+import lemon from './assets/juice-lemon.jpg'
 
 export const categories = [
-  { id: 'shawarma', name: 'شاورما' },
-  { id: 'grill', name: 'مشاوي وكبدة' },
-  { id: 'fast', name: 'برجر وبيتزا وفطاير' },
-  { id: 'drinks', name: 'مشروبات' },
+  { id: 'pizza', name: 'بيتزا' },
+  { id: 'sand', name: 'سندوتشات' },
+  { id: 'grill', name: 'مشويات' },
+  { id: 'juice', name: 'عصائر' },
 ]
 
+const size = (name, price) => ({ name, price, size: true }) // سعر الحجم = الزيادة على السعر الأساسي
+const sizes = [size('صغيرة', 0), size('وسط', 5000), size('كبيرة', 15000), size('عائلية', 20000)]
+// ملاحظة: كثير من الأسعار تقريبية، راجعها
 export const items = [
-  { id: 1, cat: 'shawarma', name: 'شاورما دجاج', desc: 'دجاج شاورما ملفوف في خبز صاج، مع بطاطس ومخلل وثومية.', price: 8000, icon: '🌯', imgs: [sh1, sh2], popular: true },
-  { id: 2, cat: 'grill', name: 'أقاشي', desc: 'أقاشي لحم مشوي، يتقدّم مع سلطة وصلصة البيت.', price: 7000, icon: '🍢', imgs: [okashi] },
-  { id: 3, cat: 'grill', name: 'كبدة', desc: 'كبدة بالبصل والبهارات، على الطريقة السودانية.', price: 12000, icon: '🥘', imgs: [kebda] },
-  { id: 4, cat: 'fast', name: 'برجر لحم', desc: 'برجر لحم مشوي مع شيدر وخس وطماطم وبصل.', price: 10000, icon: '🍔', imgs: [burger], fit: 'contain', popular: true },
-  { id: 5, cat: 'fast', name: 'بيتزا دجاج', desc: 'بيتزا بالدجاج المتبّل والموزاريلا والبصل الأحمر والكزبرة.', price: 8500, icon: '🍕', imgs: [pizza], popular: true },
-  { id: 6, cat: 'fast', name: 'فطيرة شامية', desc: 'فطيرة من الفرن بحشوة الجبن والدجاج.', price: 4000, icon: '🥟', imgs: [fatira] },
-  { id: 7, cat: 'drinks', name: 'ليمون بالنعناع', desc: 'ليمون ونعناع، يتقدّم بارد.', price: 2000, icon: '🍋', imgs: [] },
-  { id: 8, cat: 'drinks', name: 'مانجو', desc: 'عصير مانجو.', price: 2500, icon: '🥭', imgs: [], soldOut: true },
-  { id: 9, cat: 'drinks', name: 'مياه معدنية', desc: 'قارورة مياه صغيرة.', price: 500, icon: '💧', imgs: [] },
+  { id: 1, cat: 'pizza', key: "pizza", name: 'بيتزا الكاهن مكس', desc: '', price: 35000, icon: '🍕', imgs: [pizza], popular: true, options: sizes },
+  { id: 2, cat: 'pizza', key: "pizza", name: 'بيتزا بالفراخ', desc: '', price: 35000, icon: '🍕', imgs: [pizza], popular: true, options: sizes },
+  { id: 3, cat: 'pizza', key: "pizza", name: 'بيتزا بالحمة', desc: '', price: 35000, icon: '🍕', imgs: [pizza], options: sizes },
+  { id: 4, cat: 'pizza', key: "pizza", name: 'بيتزا هوت دوق', desc: '', price: 35000, icon: '🍕', imgs: [pizza], options: sizes },
+  { id: 5, cat: 'sand', key: "shawarma", name: 'شاورما عادي', desc: '', price: 8000, icon: '🌯', imgs: [sh1, sh2], popular: true },
+  { id: 6, cat: 'sand', key: "shawarma", name: 'شاورما جامبو', desc: '', price: 12000, icon: '🌯', imgs: [sh1, sh2] },
+  { id: 7, cat: 'sand', key: null, name: 'كرسبي', desc: '', price: 10000, icon: '🍗', imgs: [] },
+  { id: 8, cat: 'sand', key: "okashi", name: 'أقاشي عادي', desc: '', price: 7000, icon: '🍢', imgs: [okashi] },
+  { id: 9, cat: 'sand', key: "okashi", name: 'أقاشي جامبو', desc: '', price: 10000, icon: '🍢', imgs: [okashi] },
+  { id: 10, cat: 'grill', key: null, name: 'ربع مشوي', desc: '', price: 15000, icon: '🍗', imgs: [] },
+  { id: 11, cat: 'grill', key: null, name: 'نص مشوي', desc: '', price: 30000, icon: '🍗', imgs: [] },
+  { id: 12, cat: 'grill', key: null, name: 'كيلو مشوي', desc: '', price: 55000, icon: '🍗', imgs: [] },
+  { id: 13, cat: 'juice', key: "mango", name: 'منقة سادة', desc: '', price: 5000, icon: '🥭', imgs: [mango] },
+  { id: 14, cat: 'juice', key: "mango", name: 'منقة باللبن', desc: '', price: 7000, icon: '🥭', imgs: [mango] },
+  { id: 15, cat: 'juice', key: "strawberry", name: 'فراولة باللبن', desc: '', price: 10000, icon: '🍓', imgs: [strawberry] },
+  { id: 16, cat: 'juice', key: "orange", name: 'برتقال', desc: '', price: 5000, icon: '🍊', imgs: [orange], popular: true },
+  { id: 17, cat: 'juice', key: "lemon", name: 'ليمون بالنعناع', desc: '', price: 3000, icon: '🍋', imgs: [lemon] },
+  { id: 18, cat: 'juice', key: "banana", name: 'موز باللبن', desc: '', price: 5000, icon: '🍌', imgs: [] },
+  { id: 19, cat: 'juice', key: "guava", name: 'جوافة باللبن', desc: '', price: 5000, icon: '🥤', imgs: [] },
 ]
 
 // الصور والأيقونات المدمجة: ترتبط بحقل image_key في قاعدة البيانات
 export const art = {
   shawarma: { imgs: [sh1, sh2], icon: '🌯' }, okashi: { imgs: [okashi], icon: '🍢' }, kebda: { imgs: [kebda], icon: '🥘' },
   burger: { imgs: [burger], icon: '🍔', fit: 'contain' }, pizza: { imgs: [pizza], icon: '🍕' }, fatira: { imgs: [fatira], icon: '🥟' },
-  lemon: { icon: '🍋' }, mango: { icon: '🥭' }, water: { icon: '💧' },
+  banana: { icon: '🍌' }, orange: { imgs: [orange], icon: '🍊' }, strawberry: { imgs: [strawberry], icon: '🍓' }, lemon: { imgs: [lemon], icon: '🍋' }, mango: { imgs: [mango], icon: '🥭' }, water: { icon: '💧' }, guava: { icon: '🥤' },
 }
 
 // يستبدل المنيو التجريبي بالمنيو الحقيقي من قاعدة البيانات

@@ -17,7 +17,7 @@ const rpc = async (n, b) => { const r = await fetch(SB_URL + '/rest/v1/rpc/' + n
 export const DEMO_KEY = 'kahin_menu'
 const KEYS = ['shawarma', 'okashi', 'kebda', 'burger', 'pizza', 'fatira', 'lemon', 'mango', 'water']
 const demoCats = categories.map(c => ({ ...c }))
-const demoItems = items.map((i, k) => ({ id: i.id, category_id: i.cat, name: i.name, description: i.desc, price: i.price, image_key: KEYS[k], image_url: null, popular: !!i.popular, sold_out: !!i.soldOut, hidden: false, options: [] }))
+const demoItems = items.map(i => ({ id: i.id, category_id: i.cat, name: i.name, description: i.desc, price: i.price, image_key: i.key, image_url: null, popular: !!i.popular, sold_out: false, hidden: false, options: i.options || [] }))
 export const demoStore = () => { let d = {}; try { d = JSON.parse(localStorage.getItem(DEMO_KEY)) || {} } catch {}
   return { its: d.its || demoItems, is_open: d.is_open ?? true, special_item_id: d.special_item_id ?? null, special_price: d.special_price ?? null } }
 export const loadAll = async () => {

@@ -8,7 +8,7 @@ import Photo from './Photo'
 import Deal from './Deal'
 import Rate from './Rate'
 import MapPin from './MapPin'
-import {calcFee} from './delivery'
+import {calcFee,eta} from './delivery'
 const fmt=n=>n.toLocaleString('ar-EG')+' '+S.currency
 const KEY='kahin_customer'
 // الساعة بتوقيت السودان مهما كانت ساعة الجهاز
@@ -177,9 +177,9 @@ function Checkout({mode,setMode,lines,sub,open,onBack,onSend,onHome}){
       {points>0&&<p className="hint ok">🎁 عندك {points.toLocaleString('ar-EG')} {points>10||points<3?'طلب':'طلبات'}. كل {REWARD_EVERY.toLocaleString('ar-EG')} طلبات ليك هدية.</p>}
       {saved&&<p className="hint ok">رجّعنا بياناتك من المرة الفاتت.</p>}</div>
     <div className="modepick">{[['delivery','🛵 توصيل'],['pickup','🛍️ استلام']].map(([k,n])=><button key={k} className={mode===k?'on':''} onClick={()=>{if(k!==mode){setMode(k);setLoc(null)}}}>{n}</button>)}</div>
-    <div className="box">{pickup?<><h2>استلام من المطعم</h2><p>{S.address}</p></>:<><h2>موقع التوصيل</h2>
+    <div className="box">{pickup?<><h2>استلام من المطعم</h2><p>{S.address}</p><p>جاهز خلال {eta()} تقريباً.</p></>:<><h2>موقع التوصيل</h2>{S.delivery.method==='distance'&&<p>رسوم التوصيل {fmt(S.delivery.perKm)} لكل كيلو.</p>}
       <MapPin onChange={setLoc}/>
-      {!pickup&&loc&&(feeOk?<p className="feebox ok">✓ نوصّل لموقعك. رسوم التوصيل <b>{fmt(fee.fee)}</b>{fee.km!=null&&<> ({fee.km.toLocaleString('ar-EG',{maximumFractionDigits:1})} كم)</>}{fee.zone&&<> · {fee.zone}</>}</p>
+      {!pickup&&loc&&(feeOk?<p className="feebox ok">✓ نوصّل لموقعك. رسوم التوصيل <b>{fmt(fee.fee)}</b>{fee.km!=null&&<> ({fee.km.toLocaleString('ar-EG',{maximumFractionDigits:1})} كم)</>}{fee.zone&&<> · {fee.zone}</>}<br/>الوقت التقريبي: {eta(fee.km)}</p>
         :<p className="feebox bad">نعتذر، ما بنوصّل للمكان ده. حرّك الدبوس لمكان داخل منطقة التوصيل (الدائرة على الخريطة).</p>)}
       <label>وصف المكان (اختياري)<textarea rows="2" value={f.addr} onChange={set('addr')} placeholder="مثال: الكدرو، جنب المحطة، بيت أخضر"/></label></>}
       <label>ملاحظات للطلب (اختياري)<input value={f.note} onChange={set('note')}/></label></div>

@@ -31,3 +31,10 @@
 #root .suggest button{flex:none;background:#1d1d1f;color:#fff;border:1px solid #e8262f;border-radius:999px;padding:8px 14px;cursor:pointer}
 @media (max-width:759px){#root .v3 .v3-hero .ed-hero-image{aspect-ratio:16/9}}
 #root .cta:disabled{background:#555;box-shadow:none}
+
+/* باقي أزرار الرئيسية بنفس الشكل */
+#root .kahin-editorial :is(.ed-section-top button,.ed-mobile-all,.ed-story-copy button,.ed-process-cta,.ed-visit button,.ed-map){border-radius:12px;box-shadow:none;min-height:44px;padding:10px 24px}
+/* قسم زورنا: كتابة واضحة على الأحمر */
+#root .kahin-editorial .ed-visit :is(.ed-index,h2,p,small,b){color:#fff;opacity:1}
+#root .kahin-editorial .ed-visit h2 em{color:#ffe08a}
+#root .kahin-editorial .ed-map{display:inline-flex;align-items:center;margin-inline-start:10px;margin-block-start:8px;background:#fff;color:#1d1d1f;font-weight:800;text-decoration:none}
