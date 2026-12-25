@@ -13,10 +13,10 @@ begin
     lat = 15.750028, lng = 32.586250, delivery_method = 'distance', delivery_base = 0, delivery_per_km = 10000 where id = 1;
 
   for r in select * from (values
-    ('بيتزا', 'بيتزا الكاهن مكس', 35000, 'pizza', true, 1, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
+    ('بيتزا', 'بيتزا الكاهن مكس', 35000, 'pizzaMix', true, 1, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
     ('بيتزا', 'بيتزا بالفراخ', 35000, 'pizzaChicken', true, 2, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
-    ('بيتزا', 'بيتزا بالحمة', 35000, 'pizza', false, 3, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
-    ('بيتزا', 'بيتزا هوت دوق', 35000, 'pizza', false, 4, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
+    ('بيتزا', 'بيتزا بالحمة', 35000, 'pizzaMeat', false, 3, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
+    ('بيتزا', 'بيتزا هوت دوق', 35000, 'pizzaHotdog', false, 4, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),
     ('سندوتشات', 'شاورما عادي', 8000, 'shawarmaRegular', true, 5, '[]'),
     ('سندوتشات', 'شاورما جامبو', 12000, 'shawarmaJumbo', false, 6, '[]'),
     ('سندوتشات', 'كرسبي', 10000, 'crispy', false, 7, '[]'),

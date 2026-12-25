@@ -10,5 +10,8 @@ update menu_items set image_key = case name
     when 'منقة باللبن' then 'mangoMilk'
     when 'شاورما عادي' then 'shawarmaRegular'
     when 'شاورما جامبو' then 'shawarmaJumbo'
+    when 'بيتزا الكاهن مكس' then 'pizzaMix'
+    when 'بيتزا هوت دوق' then 'pizzaHotdog'
+    when 'بيتزا بالحمة' then 'pizzaMeat'
     else image_key end
-where name in ('ربع مشوي','نص مشوي','كيلو مشوي','كرسبي','موز باللبن','جوافة باللبن','بيتزا بالفراخ','منقة باللبن','شاورما عادي','شاورما جامبو');
+where name in ('بيتزا الكاهن مكس','بيتزا هوت دوق','بيتزا بالحمة','ربع مشوي','نص مشوي','كيلو مشوي','كرسبي','موز باللبن','جوافة باللبن','بيتزا بالفراخ','منقة باللبن','شاورما عادي','شاورما جامبو');
