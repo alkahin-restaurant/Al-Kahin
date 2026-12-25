@@ -219,3 +219,7 @@ h1,h1 em,h2,h2 em,h3,.ph{font-weight:800!important}.ed-topline{display:none}.kah
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
 .veil{z-index:100!important}
 }
+
+@media(max-width:760px){.kahin-editorial.v3 .ed-brand b{display:none!important}}
+@media(min-width:761px){body:has(.kahin-editorial){padding-bottom:0!important}}
+.sum b{white-space:nowrap}

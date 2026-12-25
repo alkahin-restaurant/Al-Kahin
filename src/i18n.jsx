@@ -116,8 +116,8 @@ const D=`اطلب الآن=Order now
 مشروبات=Drinks`
 const key=s=>s.trim().replace(/[).:؟!… ]+$/,'')
 const EN=Object.fromEntries(D.split('\n').map(l=>l.split('=')))
-const names=['Chicken shawarma|Saj wrap with fries, pickles and garlic sauce.','Agashi|Grilled meat with salad and house sauce.','Kebda|Sudanese-style liver with onions and spices.','Beef burger|Cheddar, lettuce, tomato and onion.','Chicken pizza|Chicken, mozzarella, red onion and coriander.','Shami fatira|Oven pastry with cheese and chicken.','Mint lemonade|Served cold.','Mango juice|Mango juice.','Bottled water|Small bottle.']
-items.forEach(i=>{const v=names[i.id-1];if(v){const[n,d]=v.split('|');EN[i.name]=n;EN[key(i.desc)]=d}})
+// الترجمة بالاسم، ما برقم الصنف
+'بيتزا الكاهن مكس:Al Kahin mix pizza|بيتزا بالفراخ:Chicken pizza|بيتزا بالحمة:Meat pizza|بيتزا هوت دوق:Hot dog pizza|شاورما عادي:Regular shawarma|شاورما جامبو:Jumbo shawarma|كرسبي:Crispy chicken|أقاشي عادي:Regular agashi|أقاشي جامبو:Jumbo agashi|ربع مشوي:Quarter grill|نص مشوي:Half grill|كيلو مشوي:1 kg grill|منقة سادة:Mango juice|منقة باللبن:Mango with milk|فراولة باللبن:Strawberry with milk|برتقال:Orange juice|ليمون بالنعناع:Mint lemonade|موز باللبن:Banana with milk|جوافة باللبن:Guava with milk'.split('|').forEach(p=>{const[a,e]=p.split(':');EN[a]=e})
 const tr=s=>{const k=key(s);const v=EN[k]??k.replace(/^السلة \((.+)$/,'Cart ($1)').replace(/ م$/,' PM').replace(/ ص$/,' AM').replace(/^أضف للسلة ·/,'Add to cart ·').replace(/الكاهن · للاستفسار/,'Al Kahin · Contact').replace(/شاورما|مشاوي|برجر|الكاهن/g,w=>s.includes('●')?{'شاورما':'Shawarma','مشاوي':'Grills','برجر':'Burgers','الكاهن':'Al Kahin'}[w]:w)
   const out=(v===k?s:s.match(/^\s*/)[0]+v+s.match(/\s*$/)[0]).replace(/ج\.س\.?/g,'SDG').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/٬/g,',');return out}
 let lang='ar';try{lang=localStorage.getItem('lang')||'ar'}catch{}
