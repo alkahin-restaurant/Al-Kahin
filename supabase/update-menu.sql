@@ -10,7 +10,7 @@ begin
     ('أقاشي','كبدة','برجر لحم','بيتزا دجاج','فطيرة شامية','مانجو','مياه معدنية','شاورما دجاج');
   update menu_items set name = 'بيتزا هوت دوق' where name = 'بيتزا هوت دوق عائلية';
   update restaurant_settings set special_item_id = null, special_price = null,
-    lat = 15.750028, lng = 32.586250, delivery_method = 'distance', delivery_base = 0, delivery_per_km = 10000 where id = 1;
+    lat = 15.750028, lng = 32.586250, delivery_method = 'distance', delivery_base = 0, delivery_per_km = 5000 where id = 1;
 
   for r in select * from (values
     ('بيتزا', 'بيتزا الكاهن مكس', 35000, 'pizzaMix', true, 1, '[{"name": "صغيرة", "price": 0, "size": true}, {"name": "وسط", "price": 5000, "size": true}, {"name": "كبيرة", "price": 15000, "size": true}, {"name": "عائلية", "price": 20000, "size": true}]'),

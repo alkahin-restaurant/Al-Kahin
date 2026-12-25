@@ -12,12 +12,12 @@ export const settings = {
   logo, // الصورة داخل شعار الكاهن (دائرة). استبدلها بشعار/صورة الكاهن
   currency: 'ج.س',
   goatcounter: '', // اسم حسابك في goatcounter.com لعدّ الزوار (بدون كوكيز). فاضي = بدون عدّاد
-  deliveryFee: 10000, // احتياطي فقط
+  deliveryFee: 5000, // احتياطي فقط
   eta: { prepMin: 20, perKmMin: 3, spreadMin: 15 }, // الوقت التقريبي بالدقائق: تحضير + لكل كيلو
   restaurant: { lat: 15.750028, lng: 32.58625 }, // مكان المطعم الحقيقي
   delivery: {
     method: 'distance', // 'distance' بالمسافة أو 'zones' بالمناطق
-    base: 0, perKm: 10000, maxKm: 10, // رسوم أساسية + سعر الكيلومتر + أقصى مسافة نوصّل ليها
+    base: 0, perKm: 5000, maxKm: 10, // رسوم أساسية + سعر الكيلومتر + أقصى مسافة نوصّل ليها
     zones: [ // تُستعمل لو method هي 'zones'. كل منطقة دائرة (مركز ونصف قطر بالكيلومتر)
       { name: 'بحري', fee: 1500, lat: 15.64, lng: 32.53, radiusKm: 6 },
       { name: 'أم درمان', fee: 3000, lat: 15.64, lng: 32.48, radiusKm: 8 },
