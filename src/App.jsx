@@ -83,6 +83,7 @@ export default function App(){
     addEventListener('scroll',on,{passive:true});return()=>removeEventListener('scroll',on)},[])
   const home=()=>setView('home')
   const place=async o=>{const its=lines.map(l=>({id:l.id,q:l.q,note:l.note,name:l.name,price:l.price,opts:l.opts}));let n={...o,status:0,at:Date.now(),items:its}
+    if(!online&&!S.demo)throw new Error('offline')
     if(online){const r=await placeOrder({name:o.name,phone:o.phone,address_note:o.addr,notes:o.note,pickup:o.pickup,lat:o.loc?.lat,lng:o.loc?.lng,items:its.map(({id,q,note,opts})=>({id,q,note,opts}))})
       n={...n,id:r.id,token:r.token,fee:r.fee,total:r.total}}
     const all=[n,...orders];setOrders(all);saveOrders(all);setOrder(n);setCart({});setNotes({});setView('status')}

@@ -38,3 +38,10 @@
 #root .kahin-editorial .ed-visit :is(.ed-index,h2,p,small,b){color:#fff;opacity:1}
 #root .kahin-editorial .ed-visit h2 em{color:#ffe08a}
 #root .kahin-editorial .ed-map{display:inline-flex;align-items:center;margin-inline-start:10px;margin-block-start:8px;background:#fff;color:#1d1d1f;font-weight:800;text-decoration:none}
+@media (min-width:760px){
+ #root .v3 .v3-hero .ed-hero-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none;margin:0}
+ #root .v3 .v3-hero .ed-hero-image::after{background:linear-gradient(to left,#000a,#0004 60%,#0000)}
+ html[dir=ltr] #root .v3 .v3-hero .ed-hero-image::after{background:linear-gradient(to right,#000a,#0004 60%,#0000)}
+}
+#root .v3 .v3-hero .ed-hero-image :is(video,img){opacity:1!important;filter:none!important;width:100%;height:100%;object-fit:cover}
+#root .v3 .v3-hero .ed-hero-shape,#root .v3 .v3-hero::before,#root .v3 .v3-hero::after,#root .v3 .v3-hero .ed-hero-image::before{display:none!important}
