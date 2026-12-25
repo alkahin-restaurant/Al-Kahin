@@ -61,10 +61,31 @@ export const art = {
   banana: { imgs: [banana], icon: '🍌' }, orange: { imgs: [orange], icon: '🍊' }, strawberry: { imgs: [strawberry], icon: '🍓' }, lemon: { imgs: [lemon], icon: '🍋' }, mango: { imgs: [mango], icon: '🥭' }, water: { icon: '💧' }, pizzaChicken: { imgs: [pizzaChicken], icon: '🍽️' }, mangoMilk: { imgs: [mangoMilk], icon: '🍽️' }, shawarmaRegular: { imgs: [shawarmaRegular], icon: '🍽️' }, shawarmaJumbo: { imgs: [shawarmaJumbo], icon: '🍽️' }, pizzaMix: { imgs: [pizzaMix], icon: '🍕' }, pizzaHotdog: { imgs: [pizzaHotdog], icon: '🍕' }, pizzaMeat: { imgs: [pizzaMeat], icon: '🍕' }, guava: { imgs: [guava], icon: '🥤' }, grill: { imgs: [grill], icon: '🍗' }, crispy: { imgs: [crispy], icon: '🍗' },
 }
 
+const byName = {
+  'بيتزا الكاهن مكس': 'pizzaMix',
+  'بيتزا بالفراخ': 'pizzaChicken',
+  'بيتزا بالحمة': 'pizzaMeat',
+  'بيتزا باللحمة': 'pizzaMeat',
+  'بيتزا هوت دوق': 'pizzaHotdog',
+  'شاورما عادي': 'shawarmaRegular',
+  'شاورما جامبو': 'shawarmaJumbo',
+  'منقة باللبن': 'mangoMilk',
+  'منقة سادة': 'mango',
+  'كرسبي': 'crispy',
+  'ربع مشوي': 'grill',
+  'نص مشوي': 'grill',
+  'كيلو مشوي': 'grill',
+  'موز باللبن': 'banana',
+  'جوافة باللبن': 'guava',
+  'فراولة باللبن': 'strawberry',
+  'برتقال': 'orange',
+  'ليمون بالنعناع': 'lemon',
+}
+
 // يستبدل المنيو التجريبي بالمنيو الحقيقي من قاعدة البيانات
 export function applyMenu(cats, its, st) {
   categories.splice(0, categories.length, ...cats.map(c => ({ id: c.id, name: c.name })))
-  items.splice(0, items.length, ...its.map(i => { const a = art[i.image_key] || {}
+  items.splice(0, items.length, ...its.map(i => { const a = art[byName[i.name?.trim()]] || art[i.image_key] || {}
     const deal = st?.special_item_id === i.id && st.special_price != null
     return { id: i.id, cat: i.category_id, name: i.name, desc: i.description, price: Number(deal ? st.special_price : i.price), deal, oldPrice: Number(i.price), icon: a.icon || '🍽️',
       imgs: i.image_url ? [i.image_url] : (a.imgs || []), fit: a.fit, popular: i.popular, soldOut: i.sold_out, options: i.options || [] } }))

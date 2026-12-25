@@ -29,7 +29,7 @@ export const loadAll = async () => {
 export const placeOrder = p => rpc('place_order', { p })
 export const getOrder = t => rpc('get_order', { t })
 // رسائل الأخطاء من السيرفر
-export const ERR = { closed: 'المطعم مقفول الحين.', out_of_range: 'ما بنوصّل للمكان ده.', item_unavailable: 'في صنف في سلتك نفد. ارجع للمنيو وعدّل الطلب.',
+export const ERR = { closed: 'المطعم مقفول الآن.', out_of_range: 'ما بنوصّل للمكان ده.', item_unavailable: 'في صنف في سلتك نفد. ارجع للمنيو وعدّل الطلب.',
   too_many: 'طلبات كتيرة بنفس الرقم. جرّب بعد شوية.', bad_phone: 'رقم الهاتف غير صحيح.', bad_name: 'اكتب اسمك.', bad_location: 'حدّد موقعك على الخريطة.',
   bad_items: 'السلة فيها خلل. ارجع للمنيو.', bad_options: 'خيارات صنف اتغيرت. امسحه من السلة وضيفه تاني.', bad_qty: 'كمية غير صحيحة.' }
 

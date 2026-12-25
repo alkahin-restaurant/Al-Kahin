@@ -1,0 +1,36 @@
+/* صفحة المنيو والسلة */
+#root .top{height:72px;box-sizing:border-box;z-index:30}
+#root .tabs{top:72px;z-index:25;gap:8px;padding:8px 14px;background:var(--bg);box-shadow:0 1px 0 #0000000f}
+#root .tabs button{flex:none;border-radius:999px;border:1px solid #0000001a;background:#fff;color:#2b2420;font-weight:700}
+#root .tabs button.on{background:#d7141a;border-color:#d7141a;color:#fff}
+#root section.cat{scroll-margin-top:132px}
+#root .cat h2{font-size:24px;font-weight:800;margin:14px 0 10px}
+#root .suggest{display:flex!important;gap:8px!important;overflow-x:auto!important;padding:4px 14px 8px!important;scrollbar-width:none!important}
+#root .suggest button{flex:none!important;display:flex!important;align-items:center!important;gap:8px!important;background:#fff!important;color:#2b2420!important;border:1px solid #0000001a!important;border-radius:999px!important;padding:4px 4px 4px 0!important;padding-inline:4px 14px!important;font-size:14px!important;font-weight:700!important}
+#root .suggest img{width:32px!important;height:32px!important;border-radius:50%!important;object-fit:cover!important}
+#root main .grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))!important;gap:12px!important}
+#root main .item{display:flex!important;flex-direction:column!important;padding:0!important;margin:0!important;overflow:hidden!important;background:#fff!important;border:1px solid #0000000f!important;border-radius:18px!important;min-width:0!important}
+#root main .item .pic{position:relative!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:4/3!important;flex:none!important}
+#root main .item .pic img{width:100%!important;height:100%!important;object-fit:cover!important}
+#root main .item .info{display:flex!important;flex-direction:column!important;flex:1!important;padding:10px!important}
+#root main .item h3{font-size:15px!important;line-height:1.5!important;margin:0!important}
+#root main .item p:empty{display:none!important}
+#root main .item .row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;margin-top:auto!important;padding-top:8px!important}
+#root main .item .row b{color:#c41218!important;font-size:16px!important}
+#root main .item .add{width:100%!important}
+#root main .item .step{justify-content:space-between!important}
+#root .sheet{border-radius:24px 24px 0 0;background:#f7f3eb;max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+#root .cart-head{display:flex;justify-content:space-between;align-items:center}
+#root .cart-head button{width:40px;height:40px;border-radius:50%;border:0;background:#0000000f;font-size:16px}
+#root .sheet .lw{background:#fff;border-radius:16px;padding:10px;margin-bottom:10px;border:0}
+#root .sheet .line{display:grid;grid-template-columns:64px 1fr auto;grid-template-areas:"img name name" "img step price";gap:6px 12px;align-items:center;border:0;padding:0}
+#root .sheet .thumb{grid-area:img;width:64px;height:64px;border-radius:12px;object-fit:cover;display:grid;place-items:center;background:#eee5d8}
+#root .sheet .line>span:not(.thumb){grid-area:name;font-weight:800}
+#root .sheet .line .step{grid-area:step;justify-self:start}
+#root .sheet .line>b{grid-area:price;color:#c41218}
+#root .sheet .note{width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px}
+#root .sheet .cta{width:100%;min-height:54px;font-size:17px;margin-top:12px}
+#root .bnav .wa-ico{fill:#25d366;stroke:none}
+/* نفس شكل زر «شوف المنيو كامل» */
+#root .kahin-editorial :is(.ed-section-top button,.ed-story-copy button,.ed-process-cta,.ed-mobile-all){background:transparent;color:#1d1d1f;border:0;border-bottom:2px solid #d7141a;border-radius:12px;box-shadow:none;font-weight:800}
+#root main .item .pic img{position:absolute;inset:0}

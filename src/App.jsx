@@ -9,6 +9,8 @@ import Deal from './Deal'
 import Rate from './Rate'
 import MapPin from './MapPin'
 import {calcFee,eta} from './delivery'
+import {siWhatsapp} from 'simple-icons'
+import './menu.css'
 const fmt=n=>n.toLocaleString('ar-EG')+' '+S.currency
 const KEY='kahin_customer'
 // الساعة بتوقيت السودان مهما كانت ساعة الجهاز
@@ -19,9 +21,9 @@ const loadOrders=()=>{try{return JSON.parse(localStorage.getItem(OKEY)||'[]')}ca
 const saveOrders=o=>{try{localStorage.setItem(OKEY,JSON.stringify(o.slice(0,20)))}catch{}}
 const MAP={new:0,confirmed:1,preparing:1,out_for_delivery:2,delivered:3}
 const STEPS=['استلمنا طلبك','نجهّز طلبك','في الطريق ليك','وصل طلبك']
-const NOTE=['الكاشير حيتصل بيك لتأكيد الطلب.','المطبخ بجهّز أكلك الحين.','المندوب خرج بطلبك. جهّز الكاش.','بالهناء والعافية! شكرا لطلبك.']
+const NOTE=['الكاشير حيتصل بيك لتأكيد الطلب.','المطبخ بجهّز أكلك هسي.','المندوب خرج بطلبك. جهّز الكاش.','بالهناء والعافية! شكرا لطلبك.']
 const PSTEPS=['استلمنا طلبك','نجهّز طلبك','جاهز للاستلام','استلمته']
-const PNOTE=['المطعم حيتصل بيك لتأكيد الطلب.','المطبخ بجهّز أكلك الحين.','طلبك جاهز، تعال استلمه.','بالهناء والعافية! شكرا لطلبك.']
+const PNOTE=['المطعم حيتصل بيك لتأكيد الطلب.','المطبخ بجهّز أكلك هسي.','طلبك جاهز، تعال استلمه.','بالهناء والعافية! شكرا لطلبك.']
 const keyOf=(id,opts=[])=>JSON.stringify([id,[...opts].sort()])
 const hour12=h=>(h%12||12).toLocaleString('ar-EG')+(h<12?' صباحا':' مساء')
 
@@ -65,6 +67,8 @@ export default function App(){
   const count=lines.reduce((a,l)=>a+l.q,0), sub=lines.reduce((a,l)=>a+l.q*l.price,0)
   const add=(id,d=1)=>setCart(c=>{const n=(c[id]||0)+d,r={...c};n>0?r[id]=n:delete r[id];return r})
   const go=id=>{setCat(id);document.getElementById('c-'+id)?.scrollIntoView({behavior:'smooth',block:'start'})}
+  useEffect(()=>{const on=()=>{let c;document.querySelectorAll('section.cat[id]').forEach(e=>{if(e.getBoundingClientRect().top<320)c=e.id.slice(2)});if(c)setCat(categories.find(x=>String(x.id)===c)?.id)}
+    addEventListener('scroll',on,{passive:true});return()=>removeEventListener('scroll',on)},[])
   const home=()=>setView('home')
   const place=async o=>{const its=lines.map(l=>({id:l.id,q:l.q,note:l.note,name:l.name,price:l.price,opts:l.opts}));let n={...o,status:0,at:Date.now(),items:its}
     if(online){const r=await placeOrder({name:o.name,phone:o.phone,address_note:o.addr,notes:o.note,pickup:o.pickup,lat:o.loc?.lat,lng:o.loc?.lng,items:its.map(({id,q,note,opts})=>({id,q,note,opts}))})
@@ -85,7 +89,7 @@ export default function App(){
     <button className={view==='home'?'on':''} onClick={()=>{setView('home');scrollTo(0,0)}}>{icon('M3 11l9-8 9 8M5 10v10h14V10')}الرئيسية</button>
     <button className={view==='menu'?'on':''} onClick={()=>setView('menu')}>{icon('M4 6h16M4 12h16M4 18h16')}المنيو</button>
     <button onClick={()=>{setView('menu');setSheet(true)}}>{icon('M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2')}السلة{count>0&&<em>{count.toLocaleString('ar-EG')}</em>}</button>
-    <a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noreferrer">{icon('M21 12a8 8 0 01-12 7l-5 1 1-5a8 8 0 1116-3z')}واتساب</a>
+    <a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" className="wa-ico"><path d={siWhatsapp.path}/></svg>واتساب</a>
   </nav>
   if(view==='home')return <><Landing go={(v,m,i)=>{if(m)setMode(m);setView(v);if(i&&open&&!i.soldOut)addItem(i)}}/>{tabs}</>
   if(view==='status'&&cur)return <Status o={cur} onHome={home} onMenu={()=>setView('menu')} onReorder={()=>reorder(cur)} advance={()=>advance(cur.id)}/>
@@ -107,12 +111,12 @@ export default function App(){
   return <>
     <Header count={count} onCart={()=>setSheet(true)} onOrder={()=>go(categories[0].id)} onHome={home}/>
     {loadErr&&<div className="closed" role="alert">المنيو ما اتحدّث من قاعدة البيانات. {loadErr}</div>}
-    {!open&&<div className="closed" role="status">المطعم مقفول الحين. نفتح يوميا الساعة {hour12(S.openHour)}.</div>}
+    {!open&&<div className="closed" role="status">المطعم مقفول الآن. نفتح يوميا الساعة {hour12(S.openHour)}.</div>}
     {last&&<div className="lastorder"><div><b>طلبك الأخير #{last.id.toLocaleString('ar-EG',{useGrouping:false})}</b><small>{(last.pickup?PSTEPS:STEPS)[last.status]}</small></div>
       <div><button className="ghost sm" onClick={()=>{setOrder(last);setView('status')}}>تابع</button><button className="ghost sm" onClick={()=>reorder(last)}>اطلب تاني</button></div></div>}
     {deal&&<Deal item={deal} fmt={fmt} action={open?'أضف للسلة':'مقفول'} disabled={!open} onClick={()=>addItem(deal)}/>}
-    <div className="searchbar"><input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="دوّر على وجبة…" aria-label="بحث"/></div>
-    <div className="suggest">{(term?found:items.filter(i=>i.popular)).slice(0,5).map(i=><button key={i.id} onClick={()=>setQ(i.name)}>{i.name}</button>)}</div>
+    <div className="searchbar"><input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="فتّش على وجبة…" aria-label="بحث"/></div>
+    <div className="suggest">{(term?found:items.filter(i=>i.popular)).slice(0,5).map(i=><button key={i.id} onClick={()=>setQ(i.name)}>{i.imgs[0]&&<img src={i.imgs[0]} alt=""/>}{i.name}</button>)}</div>
     {!term&&<nav className="tabs">{categories.map(c=><button key={c.id} className={cat===c.id?'on':''} onClick={()=>go(c.id)}>{c.name}</button>)}</nav>}
     <main>
       {term?<section className="cat"><h2>نتائج البحث</h2>
@@ -124,14 +128,14 @@ export default function App(){
     <a className="wa" href={`https://wa.me/${S.whatsapp}?text=${encodeURIComponent('السلام عليكم، عندي استفسار')}`} target="_blank" rel="noreferrer" aria-label="واتساب">واتساب</a>
     <button className={'bar'+(count?'':' idle')} onClick={()=>setSheet(true)}><span>{count?`السلة (${count.toLocaleString('ar-EG')})`:'السلة فاضية'}</span>{count>0&&<b>{fmt(sub)}</b>}</button>
     {sheet&&<div className="veil" onClick={()=>setSheet(false)}><div className="sheet" onClick={e=>e.stopPropagation()}>
-      <h2>سلتك</h2>
+      <div className="cart-head"><h2>سلتك</h2><button onClick={()=>setSheet(false)} aria-label="إغلاق">✕</button></div>
       {!count?<div className="empty"><span>🛒</span><p>سلتك فاضية. اختار وجبتك وضيفها.</p><button className="cta" onClick={()=>setSheet(false)}>تصفّح المنيو</button></div>:<>
-        {lines.map(l=><div key={l.key} className="lw"><div className="line"><span>{l.name}</span><Stepper q={l.q} add={d=>add(l.key,d)}/><b>{fmt(l.q*l.price)}</b></div>
+        {lines.map(l=><div key={l.key} className="lw"><div className="line">{(()=>{const src=items.find(i=>i.id===l.id)?.imgs[0];return src?<img className="thumb" src={src} alt=""/>:<span className="thumb">🍽️</span>})()}<span>{l.name}</span><Stepper q={l.q} add={d=>add(l.key,d)}/><b>{fmt(l.q*l.price)}</b></div>
           <input className="note" value={notes[l.key]||''} onChange={e=>setNotes({...notes,[l.key]:e.target.value})} placeholder="ملاحظة (مثلا: بدون بصل)" maxLength={80}/></div>)}
         <div className="sum"><span>الطلبات</span><b>{fmt(sub)}</b></div>
         <div className="sum"><span>التوصيل</span><b>{mode==='pickup'?'استلام من المطعم':'حسب موقعك'}</b></div>
         <div className="sum tot"><span>الإجمالي بدون التوصيل</span><b>{fmt(sub)}</b></div>
-        <button className="cta" disabled={!open} onClick={()=>{setSheet(false);setView('checkout')}}>{open?'إتمام الطلب':'المطعم مقفول الحين'}</button></>}
+        <button className="cta" disabled={!open} onClick={()=>{setSheet(false);setView('checkout')}}>{open?'إتمام الطلب':'المطعم مقفول الآن'}</button></>}
     </div></div>}
     {tabs}
     {picker}
@@ -187,7 +191,7 @@ function Checkout({mode,setMode,lines,sub,open,onBack,onSend,onHome}){
       {lines.map(l=><div key={l.key} className="sum"><span>{l.q.toLocaleString('ar-EG')} × {l.name}{l.note&&<small className="ln"> ({l.note})</small>}</span><b>{fmt(l.q*l.price)}</b></div>)}
       {!pickup&&<div className="sum"><span>التوصيل</span><b>{feeOk?fmt(fee.fee):'بعد تحديد موقعك'}</b></div>}
       <div className="sum tot"><span>الإجمالي عند الاستلام</span><b>{fmt(total)}</b></div></div>
-    <button className="cta" disabled={!ok} onClick={send}>{busy?'جاري الإرسال…':open?'أرسل الطلب':'المطعم مقفول الحين'}</button>
+    <button className="cta" disabled={!ok} onClick={send}>{busy?'جاري الإرسال…':open?'أرسل الطلب':'المطعم مقفول الآن'}</button>
     {err&&<p className="feebox bad">{err}</p>}
     {open&&!ok&&!busy&&<p className="hint c">{pickup?'اكتب اسمك ورقمك.':'اكتب اسمك ورقمك وحدّد موقعك على الخريطة.'}</p>}
   </div></>

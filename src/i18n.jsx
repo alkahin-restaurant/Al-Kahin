@@ -13,7 +13,7 @@ const D=`اطلب الآن=Order now
 استلمته=Picked up
 الكاشير حيتصل بيك لتأكيد الطلب=The cashier will call to confirm.
 المطعم حيتصل بيك لتأكيد الطلب=We will call to confirm.
-المطبخ بجهّز أكلك الحين=The kitchen is cooking your food.
+المطبخ بجهّز أكلك هسي=The kitchen is cooking your food.
 المندوب خرج بطلبك. جهّز الكاش=Your rider is out. Have cash ready.
 بالهناء والعافية! شكرا لطلبك=Enjoy your meal! Thanks for ordering.
 طلبك جاهز، تعال استلمه=Your order is ready for pickup.
@@ -45,7 +45,7 @@ const D=`اطلب الآن=Order now
 حسب موقعك=Depends on location
 الإجمالي بدون التوصيل=Total before delivery
 إتمام الطلب=Checkout
-المطعم مقفول الحين=We are closed now
+المطعم مقفول الآن=We are closed now
 بياناتك=Your details
 الاسم=Name
 رقم الهاتف=Phone number

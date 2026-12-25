@@ -1,5 +1,6 @@
 import logo from './assets/logo.png'
-import heroVideo from './assets/hero.mp4'
+// لو الفيديو ما موجود الموقع بيتبني عادي
+const heroVideo = Object.values(import.meta.glob('./assets/hero.mp4', { eager: true, import: 'default' }))[0] || null
 // كل ما يخص المطعم هنا. غيّره لمطعم آخر بدون لمس باقي الكود.
 export const settings = {
   name: 'الكاهن',
