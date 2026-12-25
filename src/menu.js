@@ -14,6 +14,10 @@ import grill from './assets/grill.jpg'
 import banana from './assets/banana.jpg'
 import guava from './assets/guava.jpg'
 import crispy from './assets/crispy.jpg'
+import grillQuarter from './assets/grill-quarter.jpg'
+import grillHalf from './assets/grill-half.jpg'
+import agashiRegular from './assets/agashi-regular.jpg'
+import agashiJumbo from './assets/agashi-jumbo.jpg'
 import pizzaMix from './assets/pizza-mix.jpg'
 import pizzaHotdog from './assets/pizza-hotdog.jpg'
 import pizzaMeat from './assets/pizza-meat.jpg'
@@ -40,10 +44,10 @@ export const items = [
   { id: 5, cat: 'sand', key: "shawarmaRegular", name: 'شاورما عادي', desc: '', price: 8000, icon: '🌯', imgs: [shawarmaRegular], popular: true },
   { id: 6, cat: 'sand', key: "shawarmaJumbo", name: 'شاورما جامبو', desc: '', price: 12000, icon: '🌯', imgs: [shawarmaJumbo] },
   { id: 7, cat: 'sand', key: "crispy", name: 'كرسبي', desc: '', price: 10000, icon: '🍗', imgs: [crispy] },
-  { id: 8, cat: 'sand', key: "okashi", name: 'أقاشي عادي', desc: '', price: 7000, icon: '🍢', imgs: [okashi] },
-  { id: 9, cat: 'sand', key: "okashi", name: 'أقاشي جامبو', desc: '', price: 10000, icon: '🍢', imgs: [okashi] },
-  { id: 10, cat: 'grill', key: "grill", name: 'ربع مشوي', desc: '', price: 15000, icon: '🍗', imgs: [grill] },
-  { id: 11, cat: 'grill', key: "grill", name: 'نص مشوي', desc: '', price: 30000, icon: '🍗', imgs: [grill] },
+  { id: 8, cat: 'sand', key: "agashiRegular", name: 'أقاشي عادي', desc: '', price: 7000, icon: '🍢', imgs: [agashiRegular] },
+  { id: 9, cat: 'sand', key: "agashiJumbo", name: 'أقاشي جامبو', desc: '', price: 10000, icon: '🍢', imgs: [agashiJumbo] },
+  { id: 10, cat: 'grill', key: "grillQuarter", name: 'ربع مشوي', desc: '', price: 15000, icon: '🍗', imgs: [grillQuarter] },
+  { id: 11, cat: 'grill', key: "grillHalf", name: 'نص مشوي', desc: '', price: 30000, icon: '🍗', imgs: [grillHalf] },
   { id: 12, cat: 'grill', key: "grill", name: 'كيلو مشوي', desc: '', price: 55000, icon: '🍗', imgs: [grill] },
   { id: 13, cat: 'juice', key: "mango", name: 'منقة سادة', desc: '', price: 5000, icon: '🥭', imgs: [mango] },
   { id: 14, cat: 'juice', key: "mangoMilk", name: 'منقة باللبن', desc: '', price: 7000, icon: '🥭', imgs: [mangoMilk] },
@@ -58,10 +62,12 @@ export const items = [
 export const art = {
   shawarma: { imgs: [sh1, sh2], icon: '🌯' }, okashi: { imgs: [okashi], icon: '🍢' }, kebda: { imgs: [kebda], icon: '🥘' },
   burger: { imgs: [burger], icon: '🍔', fit: 'contain' }, pizza: { imgs: [pizza], icon: '🍕' }, fatira: { imgs: [fatira], icon: '🥟' },
-  banana: { imgs: [banana], icon: '🍌' }, orange: { imgs: [orange], icon: '🍊' }, strawberry: { imgs: [strawberry], icon: '🍓' }, lemon: { imgs: [lemon], icon: '🍋' }, mango: { imgs: [mango], icon: '🥭' }, water: { icon: '💧' }, pizzaChicken: { imgs: [pizzaChicken], icon: '🍽️' }, mangoMilk: { imgs: [mangoMilk], icon: '🍽️' }, shawarmaRegular: { imgs: [shawarmaRegular], icon: '🍽️' }, shawarmaJumbo: { imgs: [shawarmaJumbo], icon: '🍽️' }, pizzaMix: { imgs: [pizzaMix], icon: '🍕' }, pizzaHotdog: { imgs: [pizzaHotdog], icon: '🍕' }, pizzaMeat: { imgs: [pizzaMeat], icon: '🍕' }, guava: { imgs: [guava], icon: '🥤' }, grill: { imgs: [grill], icon: '🍗' }, crispy: { imgs: [crispy], icon: '🍗' },
+  banana: { imgs: [banana], icon: '🍌' }, orange: { imgs: [orange], icon: '🍊' }, strawberry: { imgs: [strawberry], icon: '🍓' }, lemon: { imgs: [lemon], icon: '🍋' }, mango: { imgs: [mango], icon: '🥭' }, water: { icon: '💧' }, pizzaChicken: { imgs: [pizzaChicken], icon: '🍽️' }, mangoMilk: { imgs: [mangoMilk], icon: '🍽️' }, shawarmaRegular: { imgs: [shawarmaRegular], icon: '🍽️' }, shawarmaJumbo: { imgs: [shawarmaJumbo], icon: '🍽️' }, pizzaMix: { imgs: [pizzaMix], icon: '🍕' }, pizzaHotdog: { imgs: [pizzaHotdog], icon: '🍕' }, pizzaMeat: { imgs: [pizzaMeat], icon: '🍕' }, grillQuarter: { imgs: [grillQuarter], icon: '🍽️' }, grillHalf: { imgs: [grillHalf], icon: '🍽️' }, agashiRegular: { imgs: [agashiRegular], icon: '🍽️' }, agashiJumbo: { imgs: [agashiJumbo], icon: '🍽️' }, guava: { imgs: [guava], icon: '🥤' }, grill: { imgs: [grill], icon: '🍗' }, crispy: { imgs: [crispy], icon: '🍗' },
 }
 
 const byName = {
+  'أقاشي جامبو': 'agashiJumbo',
+  'أقاشي عادي': 'agashiRegular',
   'بيتزا الكاهن مكس': 'pizzaMix',
   'بيتزا بالفراخ': 'pizzaChicken',
   'بيتزا بالحمة': 'pizzaMeat',
@@ -72,8 +78,8 @@ const byName = {
   'منقة باللبن': 'mangoMilk',
   'منقة سادة': 'mango',
   'كرسبي': 'crispy',
-  'ربع مشوي': 'grill',
-  'نص مشوي': 'grill',
+  'ربع مشوي': 'grillQuarter',
+  'نص مشوي': 'grillHalf',
   'كيلو مشوي': 'grill',
   'موز باللبن': 'banana',
   'جوافة باللبن': 'guava',
