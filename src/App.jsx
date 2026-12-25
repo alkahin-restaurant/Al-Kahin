@@ -11,6 +11,12 @@ import MapPin from './MapPin'
 import {calcFee,eta} from './delivery'
 import {siWhatsapp} from 'simple-icons'
 import './menu.css'
+// الأزرار السريعة للملاحظات حسب القسم
+const DRINK=['بدون سكر','سكر خفيف','بدون تلج']
+const CHIPS={'بيتزا':['بدون بصل','بدون شطة','بدون زيتون','محمرة زيادة'],'سندوتشات':['بدون بصل','بدون شطة','زيادة شطة','بدون مخلل'],'مشويات':['بدون بصل','بدون شطة','زيادة شطة','مستوية شديد'],'مشروبات':DRINK,'عصائر':DRINK}
+const OPP={'بدون شطة':'زيادة شطة','زيادة شطة':'بدون شطة','بدون سكر':'سكر خفيف','سكر خفيف':'بدون سكر'}
+const WATER='مياه معدنية'
+const chipsFor=l=>l.name===WATER?['باردة']:CHIPS[categories.find(c=>c.id===l.cat)?.name]||['بدون بصل','بدون شطة']
 const fmt=n=>n.toLocaleString('en-US')+' '+S.currency
 const KEY='kahin_customer'
 // الساعة بتوقيت السودان مهما كانت ساعة الجهاز
@@ -43,7 +49,10 @@ export default function App(){
   const [mode,setMode]=useState('delivery'),[pick,setPick]=useState(null)
   const [sheet,setSheet]=useState(false),[order,setOrder]=useState(null),[q,setQ]=useState('')
   const [dbOpen,setDbOpen]=useState(null),[loadErr,setLoadErr]=useState(''),[ver,bump]=useState(0)
-  const open=dbOpen!==false&&isOpen()
+  // للتجربة والمطعم مقفول: أضف ?test=1 في آخر الرابط (يشتغل بس لمن demo: true)
+  const test=S.demo&&/[?&]test/.test(location.search)
+  const open=test||(dbOpen!==false&&isOpen())
+  const toggleNote=(k,c)=>setNotes(n=>{const p=(n[k]||'').split('، ').filter(Boolean),next=p.includes(c)?p.filter(x=>x!==c):[...p.filter(x=>x!==OPP[c]),c];return{...n,[k]:next.join('، ').slice(0,80)}})
   useEffect(()=>{let alive=true
     const load=()=>loadAll().then(({cats,its,st})=>{if(!alive)return;applyMenu(cats,its,st);S.restaurant={lat:st.lat,lng:st.lng}
       if(st.delivery_method){S.delivery.method=st.delivery_method;S.delivery.zones=st.zones}
@@ -94,7 +103,7 @@ export default function App(){
     <button onClick={()=>{setView('menu');setSheet(true)}}>{icon('M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2')}السلة{count>0&&<em>{count.toLocaleString('en-US')}</em>}</button>
     <a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" className="wa-ico"><path d={siWhatsapp.path}/></svg>واتساب</a>
   </nav>
-  if(view==='home')return <><Landing go={(v,m,i)=>{if(m)setMode(m);setView(v);if(i&&open&&!i.soldOut)addItem(i)}}/>{tabs}</>
+  if(view==='home')return <><Landing closed={!open} temp={isOpen()} openAt={hour12(S.openHour)} go={(v,m,i)=>{if(m)setMode(m);setView(v);if(i&&open&&!i.soldOut)addItem(i)}}/>{tabs}</>
   if(view==='status'&&cur)return <Status o={cur} onHome={home} onMenu={()=>setView('menu')} onReorder={()=>reorder(cur)} advance={()=>advance(cur.id)}/>
   if(view==='checkout'&&lines.length)return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={open} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
 
@@ -134,7 +143,9 @@ export default function App(){
       <div className="cart-head"><h2>سلتك</h2><button onClick={()=>setSheet(false)} aria-label="إغلاق">✕</button></div>
       {!count?<div className="empty"><span>🛒</span><p>سلتك فاضية. اختار وجبتك وضيفها.</p><button className="cta" onClick={()=>setSheet(false)}>تصفّح المنيو</button></div>:<>
         {lines.map(l=><div key={l.key} className="lw"><div className="line">{(()=>{const src=items.find(i=>i.id===l.id)?.imgs[0];return src?<img className="thumb" src={src} alt=""/>:<span className="thumb">🍽️</span>})()}<span>{l.name}</span><Stepper q={l.q} add={d=>add(l.key,d)}/><b>{fmt(l.q*l.price)}</b></div>
-          <input className="note" value={notes[l.key]||''} onChange={e=>setNotes({...notes,[l.key]:e.target.value})} placeholder="ملاحظة (مثلا: بدون بصل)" maxLength={80}/></div>)}
+          <div className="chips">{chipsFor(l).map(c=><button type="button" key={c} className={(notes[l.key]||'').split('، ').includes(c)?'on':''} onClick={()=>toggleNote(l.key,c)}>{c}</button>)}</div>
+          <input className="note" value={notes[l.key]||''} onChange={e=>setNotes({...notes,[l.key]:e.target.value})} placeholder="أو اكتب ملاحظتك هنا" maxLength={80}/></div>)}
+        {(()=>{const w=items.find(i=>i.name===WATER);return w&&!w.soldOut&&!lines.some(l=>l.id===w.id)&&<button type="button" className="upsell" onClick={()=>add(keyOf(w.id))}>{w.imgs[0]&&<img src={w.imgs[0]} alt=""/>}<span>تضيف موية معاك؟<small>{fmt(w.price)}</small></span><b>+ أضف</b></button>})()}
         <div className="sum"><span>الطلبات</span><b>{fmt(sub)}</b></div>
         <div className="sum"><span>التوصيل</span><b>{mode==='pickup'?'استلام من المطعم':'حسب موقعك'}</b></div>
         <div className="sum tot"><span>الإجمالي بدون التوصيل</span><b>{fmt(sub)}</b></div>

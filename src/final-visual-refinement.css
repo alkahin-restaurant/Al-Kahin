@@ -242,3 +242,13 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
 .kahin-editorial.v3 .ed-process-grid article>span{grid-column:1;grid-row:1/span 2;display:grid!important;place-items:center;width:46px;height:46px;border-radius:50%;background:#d7141a;color:#fff!important;font-size:19px!important;font-weight:800}
 .kahin-editorial.v3 .ed-process-grid article>h3,.kahin-editorial.v3 .ed-process-grid article>p{grid-column:2}
 @media(max-width:760px){.kahin-editorial.v3 .ed-process-grid{grid-template-columns:1fr!important}}
+
+.ed-closed{padding:13px 16px;background:#211b17;color:#ffc914;text-align:center;font:800 16px Almarai,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{min-height:42px;padding:0 14px;border-radius:99px;border:1.5px solid #ddd0bd;background:#fff;color:#211b17;font:700 14px Almarai,sans-serif}
+.chips button.on{background:#d7141a;border-color:#d7141a;color:#fff}
+.upsell{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:10px 14px;border:2px dashed #38a8dc;border-radius:16px;background:#eef9ff;color:#211b17;text-align:start;font:800 16px Almarai,sans-serif}
+.upsell img{width:54px;height:54px;border-radius:12px;object-fit:cover}
+.upsell span{flex:1}.upsell small{display:block;font-size:14px;color:#c41218}
+.upsell b{padding:8px 14px;border-radius:99px;background:#1b7fb5;color:#fff;white-space:nowrap}
+.sheet .chips button.on,.sheet .chips button.on:hover,.sheet .chips button.on:focus{background:#d7141a!important;border-color:#d7141a!important;color:#fff!important}

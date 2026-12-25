@@ -57,7 +57,7 @@ export const items = [
   { id: 17, cat: 'juice', key: "lemon", name: 'ليمون بالنعناع', desc: '', price: 3000, icon: '🍋', imgs: [lemon] },
   { id: 18, cat: 'juice', key: "banana", name: 'موز باللبن', desc: '', price: 5000, icon: '🍌', imgs: [banana] },
   { id: 19, cat: 'juice', key: "guava", name: 'جوافة باللبن', desc: '', price: 5000, icon: '🥤', imgs: [guava] },
-  { id: 20, cat: 'juice', key: "water", name: 'مياه معدنية', desc: '', price: 1000, icon: '💧', imgs: [water] },
+  { id: 20, cat: 'juice', key: "water", name: 'مياه معدنية', desc: '', price: 3000, icon: '💧', imgs: [water] },
 ]
 
 // الصور والأيقونات المدمجة: ترتبط بحقل image_key في قاعدة البيانات
