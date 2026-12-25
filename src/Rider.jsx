@@ -3,7 +3,7 @@ import { settings as S } from './settings'
 import { online, why } from './api'
 import { loggedIn, logout, riderLogin, demoRiderList, cachedRiderOrders, riderOrders, riderTake, riderDeliver } from './cashierApi'
 import './cashier.css'
-const fmt = n => Number(n).toLocaleString('ar-EG') + ' ' + S.currency
+const fmt = n => Number(n).toLocaleString('en-US') + ' ' + S.currency
 const NAME = { confirmed: 'مؤكد', preparing: 'في التحضير', out_for_delivery: 'في الطريق', delivered: 'وصل' }
 
 export default function Rider() {
@@ -40,7 +40,7 @@ function Mine({ onOut }) {
   const o = orders?.find(x => x.id === openId)
   const active = orders?.filter(x => x.status !== 'delivered') ?? [], done = orders?.filter(x => x.status === 'delivered') ?? []
   const card = x => <button key={x.id} className={'ord rcard ' + x.status} onClick={() => { setOpen(x.id); window.scrollTo(0, 0) }}>
-    <b>#{x.id.toLocaleString('ar-EG',{useGrouping:false})}</b> · {NAME[x.status]}<br />{x.name} · {x.addr || 'بدون وصف'}<br />{fmt(x.total)}</button>
+    <b>#{x.id.toLocaleString('en-US',{useGrouping:false})}</b> · {NAME[x.status]}<br />{x.name} · {x.addr || 'بدون وصف'}<br />{fmt(x.total)}</button>
   return <div className="cashier">
     <header className="chead"><b>{S.name} · المندوب</b>{o ? <button className="ghost sm" onClick={() => setOpen(null)}>رجوع</button> : <button className="ghost sm" onClick={onOut}>خروج</button>}</header>
     {err && <p className="feebox bad" role="alert">{err}</p>}
@@ -59,12 +59,12 @@ function Detail({ o, reload }) {
     await reload(); setBusy(false)
   }
   return <article className={'ord ' + o.status}>
-    <div className="ohead"><b>#{o.id.toLocaleString('ar-EG',{useGrouping:false})}</b><span>{NAME[o.status]}</span></div>
+    <div className="ohead"><b>#{o.id.toLocaleString('en-US',{useGrouping:false})}</b><span>{NAME[o.status]}</span></div>
     <p><b>{o.name}</b></p><p>{o.addr || 'بدون وصف للمكان'}</p>
     {o.note && <p className="onote">ملاحظة: {o.note}</p>}
     <a className="ghost big" href={`https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`} target="_blank" rel="noreferrer">📍 افتح المكان في الخريطة</a>
     <a className="ghost big" href={'tel:' + o.phone}>📞 اتصل بالزبون</a>
-    <ul>{o.items.map((i, k) => <li key={k}>{i.q.toLocaleString('ar-EG')} × {i.name}{i.note && <em> ({i.note})</em>}</li>)}</ul>
+    <ul>{o.items.map((i, k) => <li key={k}>{i.q.toLocaleString('en-US')} × {i.name}{i.note && <em> ({i.note})</em>}</li>)}</ul>
     <div className="sum tot"><span>المطلوب كاش</span><b>{fmt(o.total)}</b></div>
     {err && <p className="feebox bad" role="alert">{err}</p>}
     {(o.status === 'confirmed' || o.status === 'preparing') && <button className="cta big" disabled={busy} onClick={() => run(() => riderTake(o))}>استلمت الطلب وطالع</button>}

@@ -7,7 +7,7 @@ import Riders from './Riders'
 import Stats from './Stats'
 import Ratings from './Ratings'
 import './cashier.css'
-const fmt = n => Number(n).toLocaleString('ar-EG') + ' ' + S.currency
+const fmt = n => Number(n).toLocaleString('en-US') + ' ' + S.currency
 const NAME = { new: 'جديد', confirmed: 'مؤكد', preparing: 'في التحضير', out_for_delivery: 'في الطريق', delivered: 'وصل', cancelled: 'ملغي' }
 const NEXT = { new: ['confirmed', 'تأكيد الطلب'], confirmed: ['preparing', 'بدأ التحضير'], preparing: ['out_for_delivery', 'خرج للتوصيل'], out_for_delivery: ['delivered', 'تم التوصيل'] }
 const TABS = [['new', 'جديدة', ['new']], ['work', 'شغالة', ['confirmed', 'preparing', 'out_for_delivery']], ['done', 'منتهية اليوم', ['delivered', 'cancelled']]]
@@ -120,17 +120,17 @@ function Board({ onOut }) {
 
   return <div className="cashier">
     <header className="chead"><b>{S.name} · الكاشير</b><span>{admin && <button className={'openbtn ' + (admin.st.is_open ? 'on' : 'off')} onClick={toggleOpen}>{admin.st.is_open ? '🟢 مفتوح' : '🔴 مقفول'}</button>} <button className="ghost sm" onClick={onOut}>خروج</button></span></header>
-    <nav className="ctabs pages">{[['orders', 'الطلبات' + (fresh.length ? ` (${fresh.length.toLocaleString('ar-EG')})` : '')], ['menu', 'المنيو'], ['riders', 'المناديب'], ['stats', 'الإحصائيات'], ['ratings', 'التقييم']].map(([k, n]) => <button key={k} className={page === k ? 'on' : ''} onClick={() => setPage(k)}>{n}</button>)}</nav>
+    <nav className="ctabs pages">{[['orders', 'الطلبات' + (fresh.length ? ` (${fresh.length.toLocaleString('en-US')})` : '')], ['menu', 'المنيو'], ['riders', 'المناديب'], ['stats', 'الإحصائيات'], ['ratings', 'التقييم']].map(([k, n]) => <button key={k} className={page === k ? 'on' : ''} onClick={() => setPage(k)}>{n}</button>)}</nav>
     {!sound && <button className="soundbtn" onClick={enable}>🔔 اضغط هنا لتشغيل صوت الطلبات</button>}
     {err && <p className="feebox bad" role="alert">{err}</p>}
     {msg && <p className="feebox bad" role="alert">{msg}</p>}
     {page === 'ratings' ? <Ratings /> : page === 'stats' ? <Stats /> : page === 'riders' ? <Riders team={team} reload={load} /> : page === 'menu' ? (admin ? <MenuAdmin data={admin} reload={reload} /> : <p className="cempty">جاري التحميل…</p>) : <>
-    <nav className="ctabs">{TABS.map(([k, n, s]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n} ({inTab(s).length.toLocaleString('ar-EG')})</button>)}</nav>
+    <nav className="ctabs">{TABS.map(([k, n, s]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n} ({inTab(s).length.toLocaleString('en-US')})</button>)}</nav>
     {orders === null ? <p className="cempty">جاري التحميل…</p> : !list.length ? <p className="cempty">ما في طلبات هنا.</p> :
       <div className="clist">{list.map(o => <article key={o.id} className={'ord ' + o.status}>
-        <div className="ohead"><b>#{o.id.toLocaleString('ar-EG',{useGrouping:false})}</b><span>{(o.pickup ? PNAME : NAME)[o.status]}{o.pickup && ' · 🛍️ استلام'}</span><time>{new Date(o.at).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}</time></div>
-        <ul>{o.items.map((i, k) => <li key={k}>{i.q.toLocaleString('ar-EG')} × {i.name}{i.note && <em> ({i.note})</em>}</li>)}</ul>
-        {!['delivered', 'cancelled'].includes(o.status) && counts[phoneKey(o.phone)] % REWARD_EVERY === 0 && <p className="owner mbox">🎁 ده طلبه رقم {counts[phoneKey(o.phone)].toLocaleString('ar-EG')}: يستاهل هدية. اتصل بالرقم وأكد قبل ما تديها.</p>}
+        <div className="ohead"><b>#{o.id.toLocaleString('en-US',{useGrouping:false})}</b><span>{(o.pickup ? PNAME : NAME)[o.status]}{o.pickup && ' · 🛍️ استلام'}</span><time>{new Date(o.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</time></div>
+        <ul>{o.items.map((i, k) => <li key={k}>{i.q.toLocaleString('en-US')} × {i.name}{i.note && <em> ({i.note})</em>}</li>)}</ul>
+        {!['delivered', 'cancelled'].includes(o.status) && counts[phoneKey(o.phone)] % REWARD_EVERY === 0 && <p className="owner mbox">🎁 ده طلبه رقم {counts[phoneKey(o.phone)].toLocaleString('en-US')}: يستاهل هدية. اتصل بالرقم وأكد قبل ما تديها.</p>}
         {o.note && <p className="onote">ملاحظة: {o.note}</p>}
         <p>{o.name} · <a dir="ltr" href={'tel:' + o.phone}>{o.phone}</a></p>
         {!o.pickup && <p>{o.addr || 'بدون وصف للمكان'}{o.lat != null && <> · <a href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noreferrer">الخريطة</a></>}</p>}
@@ -149,7 +149,7 @@ function Board({ onOut }) {
     </>}
     {slip && <div className="slip">
       <h2>{S.name}</h2><h3>طلب رقم {slip.id}</h3>
-      <p>{new Date(slip.at).toLocaleString('ar-EG')}</p><hr />
+      <p>{new Date(slip.at).toLocaleString('en-US')}</p><hr />
       {slip.items.map((i, k) => <p key={k}><b>{i.q} × {i.name}</b>{i.note && <><br />({i.note})</>}</p>)}
       {slip.note && <p>ملاحظة: {slip.note}</p>}<hr />
       <p>{slip.name} · <span dir="ltr">{slip.phone}</span></p>{slip.addr && <p>{slip.addr}</p>}

@@ -2,7 +2,7 @@ import { why } from './api'
 import { useState } from 'react'
 import { settings as S } from './settings'
 import { saveItem, saveSettings, uploadPhoto } from './cashierApi'
-const fmt = n => Number(n).toLocaleString('ar-EG') + ' ' + S.currency
+const fmt = n => Number(n).toLocaleString('en-US') + ' ' + S.currency
 
 export default function MenuAdmin({ data: { cats, its, st }, reload }) {
   const [edit, setEdit] = useState(null), [busy, setBusy] = useState(false), [err, setErr] = useState('')

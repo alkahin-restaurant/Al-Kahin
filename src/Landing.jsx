@@ -8,7 +8,7 @@ import './editorial.css'
 import { eta } from './delivery'
 import { useLang, LangBtn } from './i18n'
 
-const fmt = n => n.toLocaleString('ar-EG') + ' ' + S.currency
+const fmt = n => n.toLocaleString('en-US') + ' ' + S.currency
 
 export default function Landing({ go }) {
   const lang = useLang()
@@ -94,7 +94,7 @@ export default function Landing({ go }) {
       <section className="ed-story v3-story" id="story" data-reveal><div className="ed-story-image"><Photo item={featured[2]||heroItem}/><span>FROM THE KAHIN MENU</span></div><div className="ed-story-copy"><span className="ed-index">{t.story}</span><h2>{t.storyTitle}<br/><em>{t.storyTitle2}</em></h2><p>{t.storyText}</p><button onClick={()=>go('menu')}>{t.menu}</button></div></section>
       <section className="ed-process v3-process" data-reveal><div className="ed-section-top"><div><span className="ed-index">{t.steps}</span><h2>{t.stepsTitle}<br/><em>{t.stepsSub}</em></h2></div></div><div className="ed-process-grid">{[[t.s1,t.s1d],[t.s2,t.s2d],[t.s3,t.s3d]].map((x,i)=><article key={i}><span>0{i+1}</span><h3>{x[0]}</h3><p>{x[1]}</p></article>)}</div><button className="ed-process-cta" onClick={()=>go('menu')}>{t.order} </button></section>
       {reviews.length>0&&<section className="ed-reviews v3-reviews" data-reveal><span className="ed-index">{t.voices}</span><div className="ed-review-grid">{reviews.slice(0,3).map((r,i)=><figure key={i}><span>{r.name}</span><blockquote>“{r.text}”</blockquote></figure>)}</div></section>}
-      <section className="ed-visit v3-visit" id="visit" data-reveal><div><span className="ed-index">{en?'FIND US':'موقعنا'}</span><h2>{t.visit}<br/><em>{t.visit2}</em></h2><p>{S.address}</p><div className="ed-visit-meta"><span><small>{t.hours}</small><b>{S.hours}</b></span><span><small>{t.contact}</small><b dir="ltr">{S.phone}</b></span></div><p className="ed-delivery">{en?'Delivery':'التوصيل'}: {S.delivery.perKm.toLocaleString('ar-EG')} {S.currency} {en?'per km':'لكل كيلو'} · {eta(3)}</p><button onClick={()=>go('menu')}>{t.order}</button><a className="ed-map" href={`https://www.google.com/maps/search/?api=1&query=${S.restaurant.lat},${S.restaurant.lng}`} target="_blank" rel="noreferrer">📍 {en?'Open in Maps':'موقعنا في الخريطة'}</a></div><div className="ed-visit-art"><img src={S.logo} alt={S.name}/></div></section>
+      <section className="ed-visit v3-visit" id="visit" data-reveal><div><span className="ed-index">{en?'FIND US':'موقعنا'}</span><h2>{t.visit}<br/><em>{t.visit2}</em></h2><p>{S.address}</p><div className="ed-visit-meta"><span><small>{t.hours}</small><b>{S.hours}</b></span><span><small>{t.contact}</small><b dir="ltr">{S.phone}</b></span></div><p className="ed-delivery">{en?'Delivery':'التوصيل'}: {S.delivery.perKm.toLocaleString('en-US')} {S.currency} {en?'per km':'لكل كيلو'} · {eta(3)}</p><button onClick={()=>go('menu')}>{t.order}</button><a className="ed-map" href={`https://www.google.com/maps/search/?api=1&query=${S.restaurant.lat},${S.restaurant.lng}`} target="_blank" rel="noreferrer">📍 {en?'Open in Maps':'موقعنا في الخريطة'}</a></div><div className="ed-visit-art"><img src={S.logo} alt={S.name}/></div></section>
     </main>
     <footer className="ed-footer v3-footer"><b>AL KAHIN<span>.</span></b><span>{t.footer}</span><small>© {new Date().getFullYear()} AL KAHIN</small></footer>
       </div>

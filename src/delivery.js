@@ -14,5 +14,5 @@ export function calcFee(p){
   return{ok:true,km:k,fee:Math.round((d.base+d.perKm*k)/100)*100}
 }
 
-// الوقت التقريبي بالدقائق، مقرب لأقرب ٥
-export const eta=(k=0)=>{const e=S.eta,a=Math.round((e.prepMin+e.perKmMin*k)/5)*5;return `${a.toLocaleString('ar-EG')}–${(a+e.spreadMin).toLocaleString('ar-EG')} دقيقة`}
+// الوقت التقريبي بالدقائق، مقرب لأقرب 5
+export const eta=(k=0)=>{const e=S.eta,a=Math.round((e.prepMin+e.perKmMin*k)/5)*5;return `${a.toLocaleString('en-US')}–${(a+e.spreadMin).toLocaleString('en-US')} دقيقة`}

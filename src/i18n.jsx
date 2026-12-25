@@ -27,7 +27,7 @@ const D=`اطلب الآن=Order now
 تابع=Track
 اطلب تاني=Reorder
 أضف للسلة=Add to cart
-دوّر على وجبة=Search for a meal…
+فتّش على وجبة=Search for a meal…
 بحث=Search
 نتائج البحث=Search results
 ما لقينا “=Nothing found for “
@@ -110,7 +110,7 @@ const D=`اطلب الآن=Order now
 للعرض فقط: تقدّم الحالة ←=Demo only: advance status
 الكاهن=Al Kahin
 بحري، الكدرو، جنوب آخر محطة=Bahri, Al Kadaro, south of the last station
-يوميا من ٨ صباحا إلى ١١ مساء=Daily, 8 AM to 11 PM
+يوميا من 8 صباحا إلى 11 مساء=Daily, 8 AM to 11 PM
 مشاوي وكبدة=Grills & liver
 برجر وبيتزا وفطاير=Burgers, pizza & pastries
 مشروبات=Drinks`

@@ -170,7 +170,7 @@ export async function saveRating(id, patch) {
   const rows = await req(`ratings?order_id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(patch) })
   if (!rows.length) throw new Error('denied')
 }
-// ترتيب الطلب الجاي لكل رقم = الواصلة + ١
+// ترتيب الطلب الجاي لكل رقم = الواصلة + 1
 export async function nextCounts(phones) {
   const out = {}
   await Promise.all([...new Set(phones)].map(async p => { out[phoneKey(p)] = 1 + (online ? await req('rpc/loyalty', { method: 'POST', body: JSON.stringify({ ph: p }) }) : demoCount(p)) }))

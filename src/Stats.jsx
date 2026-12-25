@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { settings as S } from './settings'
 import { getStats } from './cashierApi'
-const num = n => Math.round(Number(n)).toLocaleString('ar-EG')
+const num = n => Math.round(Number(n)).toLocaleString('en-US')
 const fmt = n => num(n) + ' ' + S.currency
 const thisMonth = () => new Date().toLocaleDateString('en-CA').slice(0, 7)
 
@@ -25,7 +25,7 @@ export default function Stats({ builder }) {
         {S.goatcounter ? <p><a href={`https://${S.goatcounter}.goatcounter.com`} target="_blank" rel="noreferrer">افتح GoatCounter</a> وانقل عدد زوار الشهر هنا.</p>
           : <p>العدّاد ما مفعّل. اكتب اسم حساب GoatCounter في settings.js.</p>}
         <label>زوار الشهر<input type="number" min="0" value={visitors} onChange={e => setVisitors(e.target.value)} /></label>
-        {+visitors > 0 && line('نسبة اللي طلبوا', (d.orders / +visitors * 100).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + '٪')}
+        {+visitors > 0 && line('نسبة اللي طلبوا', (d.orders / +visitors * 100).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '٪')}
       </div>}
       {bars('الأكثر مبيعا', d.best, k => k)}
       {bars('الطلبات حسب اليوم', d.days, k => 'يوم ' + num(k))}
