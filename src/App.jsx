@@ -14,7 +14,10 @@ import './menu.css'
 const fmt=n=>n.toLocaleString('en-US')+' '+S.currency
 const KEY='kahin_customer'
 // الساعة بتوقيت السودان مهما كانت ساعة الجهاز
-const isOpen=()=>{const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'numeric',hourCycle:'h23',timeZone:'Africa/Khartoum'}).format(new Date())),o=S.openHour,c=S.closeHour
+// الوقت من السيرفر، ما من ساعة التلفون
+let skew=0
+const syncTime=()=>fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('date'));if(d)skew=d+1000*(+r.headers.get('age')||0)-Date.now()}).catch(()=>{})
+const isOpen=()=>{const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'numeric',hourCycle:'h23',timeZone:'Africa/Khartoum'}).format(new Date(Date.now()+skew))),o=S.openHour,c=S.closeHour
   return !S.forceClosed&&(o<c?h>=o&&h<c:h>=o||h<c)}
 const OKEY='kahin_orders'
 const loadOrders=()=>{try{return JSON.parse(localStorage.getItem(OKEY)||'[]')}catch{return[]}}
@@ -46,7 +49,7 @@ export default function App(){
       if(st.delivery_method){S.delivery.method=st.delivery_method;S.delivery.zones=st.zones}
       if(st.open_hour!=null){S.openHour=st.open_hour;S.closeHour=st.close_hour}
       Object.assign(S.delivery,{base:+st.delivery_base,perKm:+st.delivery_per_km,maxKm:+st.delivery_max_km});setDbOpen(st.is_open);setCat(c=>categories.some(x=>x.id===c)?c:categories[0]?.id);bump(x=>x+1);setLoadErr('')}).catch(e=>{console.error(e);if(alive)setLoadErr(why(e))})
-    load();const t=setInterval(load,60000);const sync=e=>{if(e.key===DEMO_KEY)load()};addEventListener('storage',sync)
+    const run=()=>{load();syncTime().then(()=>{if(alive)bump(x=>x+1)})};run();const t=setInterval(run,60000);const sync=e=>{if(e.key===DEMO_KEY)load()};addEventListener('storage',sync)
     return()=>{alive=false;clearInterval(t);removeEventListener('storage',sync)}},[])
   const [orders,setOrders]=useState(loadOrders)
   useEffect(()=>{const sync=e=>{if(e.key===OKEY)setOrders(loadOrders())};addEventListener('storage',sync);return()=>removeEventListener('storage',sync)},[])

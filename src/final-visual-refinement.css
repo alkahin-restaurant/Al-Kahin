@@ -223,3 +223,22 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
 @media(max-width:760px){.kahin-editorial.v3 .ed-brand b{display:none!important}}
 @media(min-width:761px){body:has(.kahin-editorial){padding-bottom:0!important}}
 .sum b{white-space:nowrap}
+
+.mapopen,.mapfull-me{width:100%;min-height:52px;border-radius:14px;border:2px solid #d7141a;background:#fff;color:#d7141a;font:800 17px Almarai,sans-serif}
+.mapfull{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:#fff}
+.mapfull-area{position:relative;flex:1;min-height:0}
+.mapfull-map{position:absolute;inset:0;z-index:0;isolation:isolate}
+.mapfull-pin{position:absolute;left:50%;top:50%;width:40px;height:53px;fill:#d7141a;transform:translate(-50%,-100%);z-index:2;pointer-events:none;filter:drop-shadow(0 4px 4px #0005)}
+.mapfull-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#211b17;box-shadow:0 2px 10px #0004;font-size:20px}
+.mapfull-tip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:72px;z-index:2;margin:0;padding:12px;border-radius:14px;background:#211b17ee;color:#fff;text-align:center;font-size:15px}
+.mapfull-panel{box-sizing:border-box;width:min(100%,560px);margin:0 auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+.mapfull-panel p{margin:0;text-align:center;font-weight:800;font-size:18px}
+.mapfull-panel p.bad{color:#c41218}
+.shop-pin img{width:40px;height:40px;object-fit:contain}
+.kahin-editorial.v3 .ed-process{background:#f4e6d2!important}
+.kahin-editorial.v3 .ed-process-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:14px!important;border:0!important}
+.kahin-editorial.v3 .ed-process-grid article{display:grid!important;grid-template-columns:46px 1fr!important;column-gap:14px;align-content:center;align-items:center;min-height:0!important;padding:20px!important;border:0!important;border-radius:18px!important;background:#fff!important;box-shadow:0 8px 24px #3b221012;text-align:start}
+.kahin-editorial.v3 .ed-process-grid article>*{margin:0!important}
+.kahin-editorial.v3 .ed-process-grid article>span{grid-column:1;grid-row:1/span 2;display:grid!important;place-items:center;width:46px;height:46px;border-radius:50%;background:#d7141a;color:#fff!important;font-size:19px!important;font-weight:800}
+.kahin-editorial.v3 .ed-process-grid article>h3,.kahin-editorial.v3 .ed-process-grid article>p{grid-column:2}
+@media(max-width:760px){.kahin-editorial.v3 .ed-process-grid{grid-template-columns:1fr!important}}

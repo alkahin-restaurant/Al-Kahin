@@ -42,31 +42,31 @@ export default function Landing({ go }) {
   const t = en ? {
     order:'ORDER', menu:'MENU', pickup:'PICKUP',
     label:'AL KAHIN · BAHRI, SUDAN',
-    line1:'HUNGRY?', line2:'PICK YOUR MEAL.',
+    line1:'HUNGRY?', line2:'PICK YOUR MEAL',
     desc:'Pizza, shawarma, grills and fresh juices. Browse the menu and choose what you feel like eating.',
-    scroll:'BROWSE THE MENU', signature:'THE MENU', dishes:'A FEW', dishes2:'FAVOURITES.', all:'SEE FULL MENU',
+    scroll:'BROWSE THE MENU', signature:'THE MENU', dishes:'A FEW', dishes2:'FAVOURITES', all:'SEE FULL MENU',
     story:'ABOUT THE MENU', storyTitle:'WHAT ARE YOU', storyTitle2:'IN THE MOOD FOR?',
     storyText:'Pizza, shawarma, grills and fresh juices. Take a look at the menu to see what’s available and check the prices.',
-    steps:'HOW TO ORDER', stepsTitle:'ORDERING IS', stepsSub:'SIMPLE.',
+    steps:'HOW TO ORDER', stepsTitle:'ORDERING IS', stepsSub:'SIMPLE',
     s1:'Choose a meal', s1d:'Browse the menu and pick what you want.',
     s2:'Choose pickup or delivery', s2d:'Select the available way to receive your order.',
     s3:'Send your order', s3d:'Add your details and confirm your order.',
-    voices:'CUSTOMER REVIEWS', visit:'FIND US', visit2:'IN BAHRI.',
+    voices:'CUSTOMER REVIEWS', visit:'FIND US', visit2:'IN BAHRI',
     hours:'OPENING HOURS', contact:'PHONE', footer:'AL KAHIN · BAHRI, SUDAN',
     browse:'VIEW MENU', popular:'ON THE MENU', close:'CLOSE'
   } : {
     order:'اطلب', menu:'المنيو', pickup:'استلام من المطعم',
     label:'مطعم الكاهن · بحري، السودان',
-    line1:'جعان؟', line2:'اختار وجبتك.',
+    line1:'جعان؟', line2:'اختار وجبتك',
     desc:'بيتزا وشاورما ومشويات وعصائر. افتح المنيو وشوف الموجود واختار البناسبك.',
-    scroll:'تصفح المنيو', signature:'من المنيو', dishes:'أصناف', dishes2:'من الكاهن.', all:'شوف المنيو كامل',
+    scroll:'تصفح المنيو', signature:'من المنيو', dishes:'أصناف', dishes2:'من الكاهن', all:'شوف المنيو كامل',
     story:'عن المنيو', storyTitle:'نفسك', storyTitle2:'في شنو اليوم؟',
     storyText:'بيتزا وشاورما ومشويات وعصائر. افتح المنيو وشوف الوجبات والأسعار واختار طلبك.',
-    steps:'طريقة الطلب', stepsTitle:'الطلب', stepsSub:'بسيط.',
+    steps:'طريقة الطلب', stepsTitle:'الطلب', stepsSub:'بسيط',
     s1:'اختار وجبتك', s1d:'تصفح المنيو وحدد الوجبة العايزها.',
     s2:'حدد طريقة الاستلام', s2d:'اختار التوصيل أو الاستلام من المطعم حسب المتاح.',
     s3:'أرسل طلبك', s3d:'أدخل بياناتك وراجع الطلب قبل التأكيد.',
-    voices:'آراء الزبائن', visit:'زورنا', visit2:'في بحري.',
+    voices:'آراء الزبائن', visit:'زورنا', visit2:'في بحري',
     hours:'مواعيد العمل', contact:'رقم الهاتف', footer:'مطعم الكاهن · بحري، السودان',
     browse:'شوف المنيو', popular:'من المنيو', close:'إغلاق'
   }
@@ -91,10 +91,10 @@ export default function Landing({ go }) {
         <div className="ed-dish-grid v3-dish-grid">{featured.map((item,i)=><button className={'ed-dish ed-dish-'+i} key={item.id} onClick={()=>go('menu',null,item)}><div className="ed-dish-image"><Photo item={item}/><b className="ed-dish-quick">{en?'ORDER THIS':'اطلبها'}</b></div><div className="ed-dish-meta"><div><h3>{item.name}</h3><p>{item.desc}</p></div><b>{fmt(item.price)}</b></div></button>)}</div>
         <button className="ed-mobile-all" onClick={()=>go('menu')}>{t.all}</button>
       </section>
-      <section className="ed-process v3-process" data-reveal><div className="ed-section-top"><div><span className="ed-index">{t.steps}</span><h2>{t.stepsTitle}<br/><em>{t.stepsSub}</em></h2></div></div><div className="ed-process-grid">{[[t.s1,t.s1d],[t.s2,t.s2d],[t.s3,t.s3d]].map((x,i)=><article key={i}><span>0{i+1}</span><h3>{x[0]}</h3><p>{x[1]}</p></article>)}</div><button className="ed-process-cta" onClick={()=>go('menu')}>{t.order} </button></section>
+      <section className="ed-process v3-process" data-reveal><div className="ed-section-top"><div><span className="ed-index">{t.steps}</span><h2>{t.stepsTitle}<br/><em>{t.stepsSub}</em></h2></div></div><div className="ed-process-grid">{[[t.s1,t.s1d],[t.s2,t.s2d],[t.s3,t.s3d]].map((x,i)=><article key={i}><span>{i+1}</span><h3>{x[0]}</h3><p>{x[1]}</p></article>)}</div><button className="ed-process-cta" onClick={()=>go('menu')}>{t.order} </button></section>
       {reviews.length>0&&<section className="ed-reviews v3-reviews" data-reveal><span className="ed-index">{t.voices}</span><div className="ed-review-grid">{reviews.slice(0,3).map((r,i)=><figure key={i}><span>{r.name}</span><blockquote>“{r.text}”</blockquote></figure>)}</div></section>}
       <section className="ed-visit v3-visit" id="visit" data-reveal><div><span className="ed-index">{en?'FIND US':'موقعنا'}</span><h2>{t.visit}<br/><em>{t.visit2}</em></h2><p>{S.address}</p><div className="ed-visit-meta"><span><small>{t.hours}</small><b>{S.hours}</b></span><span><small>{t.contact}</small><b dir="ltr">{S.phone}</b></span></div><p className="ed-delivery">{en?'Delivery':'التوصيل'}: {S.delivery.perKm.toLocaleString('en-US')} {S.currency} {en?'per km':'لكل كيلو'} · {eta(3)}</p><button onClick={()=>go('menu')}>{t.order}</button><a className="ed-map" href={`https://www.google.com/maps/search/?api=1&query=${S.restaurant.lat},${S.restaurant.lng}`} target="_blank" rel="noreferrer">📍 {en?'Open in Maps':'موقعنا في الخريطة'}</a></div><div className="ed-visit-art"><img src={S.logo} alt={S.name}/></div></section>
     </main>
-    <footer className="ed-footer v3-footer"><b>AL KAHIN<span>.</span></b><span>{t.footer}</span><small>© {new Date().getFullYear()} AL KAHIN</small></footer>
+    <footer className="ed-footer v3-footer"><b>AL KAHIN</b><span>{t.footer}</span><small>© {new Date().getFullYear()} AL KAHIN</small></footer>
       </div>
 }
