@@ -7,6 +7,7 @@ import { online, publicReviews } from './api'
 import './editorial.css'
 import { eta } from './delivery'
 import { useLang, LangBtn } from './i18n'
+import InstallStrip from './Pwa'
 
 const fmt = n => n.toLocaleString('en-US') + ' ' + S.currency
 
@@ -86,6 +87,7 @@ export default function Landing({ go, closed, temp, openAt }) {
         <div className="ed-hero-content"><p className="ed-kicker"><i />{t.label}</p><h1>{t.line1}<br/><em>{t.line2}</em></h1><p className="ed-hero-desc">{t.desc}</p><div className="ed-hero-buttons"><button className="ed-primary" onClick={()=>go('menu')}>{t.browse}</button><button className="ed-outline" onClick={()=>go('menu','pickup')}>{t.pickup}</button></div><div className="ed-hero-bottom"><span>{t.scroll}</span></div></div>
         
       </section>
+      <InstallStrip/>
       <div className="ed-marquee" aria-label="Al Kahin food with attitude"><div>{Array.from({length:4},(_,i)=><span key={i}>بيتزا ● شاورما ● مشاوي ● الكاهن ●&nbsp;</span>)}</div></div>
       {deal && <div className="ed-deal v3-deal"><span>{en?'TODAY’S CRAVING':'عرض اليوم'}</span><Deal item={deal} fmt={fmt} action={t.order} onClick={()=>go('menu')}/></div>}
       <section className="ed-featured v3-featured" id="favourites" data-reveal><div className="ed-section-top"><div><span className="ed-index">{t.signature}</span><h2>{t.dishes}<br/><em>{t.dishes2}</em></h2></div><button onClick={()=>go('menu')}>{t.all}</button></div>

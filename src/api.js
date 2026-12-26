@@ -20,12 +20,23 @@ const demoCats = categories.map(c => ({ ...c }))
 const demoItems = items.map(i => ({ id: i.id, category_id: i.cat, name: i.name, description: i.desc, price: i.price, image_key: i.key, image_url: null, popular: !!i.popular, sold_out: false, hidden: false, options: i.options || [] }))
 export const demoStore = () => { let d = {}; try { d = JSON.parse(localStorage.getItem(DEMO_KEY)) || {} } catch {}
   return { its: d.its || demoItems, is_open: d.is_open ?? true, special_item_id: d.special_item_id ?? null, special_price: d.special_price ?? null } }
+const MENU_CACHE = 'kahin_menu_cache'
 export const loadAll = async () => {
   if (!online) { const { its, ...st } = demoStore()
     return { cats: demoCats, its: its.filter(i => !i.hidden), st: { ...st, lat: S.restaurant.lat, lng: S.restaurant.lng, delivery_base: S.delivery.base, delivery_per_km: S.delivery.perKm, delivery_max_km: S.delivery.maxKm } } }
-  const [cats, its, st] = await Promise.all([
-    get('categories?select=id,name&order=sort'), get('menu_items?select=*&order=category_id,sort'), get('restaurant_settings?select=*&id=eq.1')])
-  return { cats, its, st: st[0] } }
+  // آخر منيو وصلنا بنحفظه، عشان يظهر لو النت قطع. بيانات عامة بس، ما فيها طلبات
+  try {
+    const [cats, its, st] = await Promise.all([
+      get('categories?select=id,name&order=sort'), get('menu_items?select=*&order=category_id,sort'), get('restaurant_settings?select=*&id=eq.1')])
+    const menu = { cats, its, st: st[0] }
+    try { localStorage.setItem(MENU_CACHE, JSON.stringify(menu)) } catch {}
+    return menu
+  } catch (e) {
+    let saved = null
+    try { saved = JSON.parse(localStorage.getItem(MENU_CACHE)) } catch {}
+    if (!saved) throw e
+    return { ...saved, stale: why(e) }
+  } }
 export const placeOrder = p => rpc('place_order', { p })
 export const getOrder = t => rpc('get_order', { t })
 // رسائل الأخطاء من السيرفر

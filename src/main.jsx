@@ -18,5 +18,6 @@ const page=staff()
 if(!page)startI18n()
 if(!page&&settings.goatcounter){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js'
  g.dataset.goatcounter=`https://${settings.goatcounter}.goatcounter.com/count`;document.head.appendChild(g)}
+if(import.meta.env.PROD&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
 addEventListener('hashchange',()=>{if(staff()!==page)location.reload()})
 createRoot(document.getElementById('root')).render(page==='#cashier'?<Cashier/>:page==='#rider'?<Rider/>:page==='#builder'?<Builder/>:<App/>)

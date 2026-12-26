@@ -1,0 +1,7 @@
+.install{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#1d1d1f;color:#fff}
+.install img{width:44px;height:44px;border-radius:10px;flex:none}
+.install div{flex:1;min-width:0;display:grid;gap:2px}
+.install span{font-size:13px;color:#d9d4cc}
+.install button{border:0;cursor:pointer;font:800 15px Almarai,sans-serif;min-height:44px;flex:none}
+.install-go{background:#d7141a;color:#fff;border-radius:12px;padding:10px 20px}
+.install-x{background:none;color:#fff;min-width:44px}

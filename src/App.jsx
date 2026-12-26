@@ -54,10 +54,10 @@ export default function App(){
   const open=test||(dbOpen!==false&&isOpen())
   const toggleNote=(k,c)=>setNotes(n=>{const p=(n[k]||'').split('، ').filter(Boolean),next=p.includes(c)?p.filter(x=>x!==c):[...p.filter(x=>x!==OPP[c]),c];return{...n,[k]:next.join('، ').slice(0,80)}})
   useEffect(()=>{let alive=true
-    const load=()=>loadAll().then(({cats,its,st})=>{if(!alive)return;applyMenu(cats,its,st);S.restaurant={lat:st.lat,lng:st.lng}
+    const load=()=>loadAll().then(({cats,its,st,stale})=>{if(!alive)return;applyMenu(cats,its,st);S.restaurant={lat:st.lat,lng:st.lng}
       if(st.delivery_method){S.delivery.method=st.delivery_method;S.delivery.zones=st.zones}
       if(st.open_hour!=null){S.openHour=st.open_hour;S.closeHour=st.close_hour}
-      Object.assign(S.delivery,{base:+st.delivery_base,perKm:+st.delivery_per_km,maxKm:+st.delivery_max_km});setDbOpen(st.is_open);setCat(c=>categories.some(x=>x.id===c)?c:categories[0]?.id);bump(x=>x+1);setLoadErr('')}).catch(e=>{console.error(e);if(alive)setLoadErr(why(e))})
+      Object.assign(S.delivery,{base:+st.delivery_base,perKm:+st.delivery_per_km,maxKm:+st.delivery_max_km});setDbOpen(st.is_open);setCat(c=>categories.some(x=>x.id===c)?c:categories[0]?.id);bump(x=>x+1);setLoadErr(stale||'')}).catch(e=>{console.error(e);if(alive)setLoadErr(why(e))})
     const run=()=>{load();syncTime().then(()=>{if(alive)bump(x=>x+1)})};run();const t=setInterval(run,60000);const sync=e=>{if(e.key===DEMO_KEY)load()};addEventListener('storage',sync)
     return()=>{alive=false;clearInterval(t);removeEventListener('storage',sync)}},[])
   const [orders,setOrders]=useState(loadOrders)

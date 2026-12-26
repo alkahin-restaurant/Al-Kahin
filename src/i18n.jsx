@@ -113,7 +113,12 @@ const D=`اطلب الآن=Order now
 يوميا من 8 صباحا إلى 11 مساء=Daily, 8 AM to 11 PM
 مشاوي وكبدة=Grills & liver
 برجر وبيتزا وفطاير=Burgers, pizza & pastries
-مشروبات=Drinks`
+مشروبات=Drinks
+ثبّت تطبيق الكاهن=Install the Al Kahin app
+أيقونة في شاشة تلفونك، وتطلب أسرع=An icon on your phone, and faster ordering.
+من زر المشاركة اختار «إضافة إلى الشاشة الرئيسية»=Tap Share, then “Add to Home Screen”.
+ثبّت=Install
+إغلاق=Close`
 const key=s=>s.trim().replace(/[).:؟!… ]+$/,'')
 const EN=Object.fromEntries(D.split('\n').map(l=>l.split('=')))
 // الترجمة بالاسم، ما برقم الصنف
