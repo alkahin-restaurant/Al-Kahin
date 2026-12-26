@@ -2,6 +2,10 @@
 import { settings as S } from './settings'
 const TZ = 'Africa/Khartoum', HALF = 30 * 60000, DAY = 86400000
 const dayKey = t => new Date(t).toLocaleDateString('en-CA', { timeZone: TZ })
+let skew = 0
+export const serverNow = () => Date.now() + skew
+export const syncTime = () => fetch(location.pathname + '?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+  .then(r => { const d = Date.parse(r.headers.get('date')); if (d) skew = d + 1000 * (+r.headers.get('age') || 0) - Date.now() }).catch(() => {})
 export const openAtTime = t => {
   const h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: TZ }).format(t)), o = S.openHour, c = S.closeHour
   return o < c ? h >= o && h < c : h >= o || h < c

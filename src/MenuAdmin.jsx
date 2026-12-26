@@ -2,6 +2,7 @@ import { why } from './api'
 import { useState } from 'react'
 import { settings as S } from './settings'
 import { saveItem, saveSettings, uploadPhoto } from './cashierApi'
+import { imgFor } from './menu'
 const fmt = n => Number(n).toLocaleString('en-US') + ' ' + S.currency
 
 export default function MenuAdmin({ data: { cats, its, st }, reload }) {
@@ -17,9 +18,10 @@ export default function MenuAdmin({ data: { cats, its, st }, reload }) {
       if (file) patch.image_url = await uploadPhoto(file)
       await saveItem(edit.id, patch)
     }).then(ok => ok && setEdit(null))} />
-      : <button className="cta" style={{ width: '100%' }} onClick={() => setEdit({})}>+ صنف جديد</button>}
+      : <button className="cta wide" onClick={() => setEdit({})}>+ صنف جديد</button>}
     {cats.map(c => <section key={c.id} className="mbox"><h2>{c.name}</h2>
       {its.filter(i => i.category_id === c.id).map(i => <div key={i.id} className={'mrowa' + (i.hidden ? ' hid' : '')}>
+        {imgFor(i) ? <img className="mthumb" src={imgFor(i)} alt="" loading="lazy" /> : <span className="mthumb" />}
         <div><b>{i.name}</b><br />{fmt(i.price)}{i.popular && ' · 🔥'}{i.hidden && ' · مخفي'}{i.sold_out && ' · نفد'}</div>
         <button className="ghost sm" disabled={busy} onClick={() => run(() => saveItem(i.id, { sold_out: !i.sold_out }))}>{i.sold_out ? 'رجع متوفر' : 'نفد'}</button>
         <button className="ghost sm" disabled={busy} onClick={() => run(() => saveItem(i.id, { hidden: !i.hidden }))}>{i.hidden ? 'إظهار' : 'إخفاء'}</button>
