@@ -45,3 +45,13 @@
 }
 #root .v3 .v3-hero .ed-hero-image :is(video,img){opacity:1!important;filter:none!important;width:100%;height:100%;object-fit:cover}
 #root .v3 .v3-hero .ed-hero-shape,#root .v3 .v3-hero::before,#root .v3 .v3-hero::after,#root .v3 .v3-hero .ed-hero-image::before{display:none!important}
+
+/* الوقت والدفع */
+#root .whenpick{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:10px;padding:10px;border:1px solid #d9cdb9;border-radius:12px;background:#fff;color:#1d1d1f;font:700 1rem Almarai,sans-serif}
+#root .modepick button:disabled{opacity:.4;cursor:default}
+#root .paybox{border:2px solid #d7141a}
+#root .paybox .ghost{width:100%;margin-top:8px}
+#root .paybox .cta{width:100%;margin-top:10px}
+#root .paynote{background:#fff3c4;color:#1d1d1f;border-radius:12px;padding:12px;font-weight:800}
+#root .paynote b{font-size:1.4rem;margin-inline-start:6px}
+#root .refno{font-size:1.5rem;font-weight:800}

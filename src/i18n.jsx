@@ -118,6 +118,37 @@ const D=`اطلب الآن=Order now
 أيقونة في شاشة تلفونك، وتطلب أسرع=An icon on your phone, and faster ordering.
 من زر المشاركة اختار «إضافة إلى الشاشة الرئيسية»=Tap Share, then “Add to Home Screen”.
 ثبّت=Install
+وقت الطلب=When
+هسي=Now
+وقت لاحق=Later
+طريقة الدفع=Payment
+💵 كاش=💵 Cash
+📱 بنكك=📱 Bankak
+أرسل الطلب أول، وبعدها حنديك رقم الحساب ورقم الطلب عشان تحوّل=Send the order first, then we show the account and order number for your transfer.
+الإجمالي=Total
+(بنكك=(Bankak)
+✓ تم تأكيد التحويل. طلبك مدفوع=✓ Transfer confirmed. Your order is paid.
+استلمنا رقم العملية=We got your transaction number
+الكاشير بيتأكد منه في كشف الحساب قبل التحضير=The cashier checks it against the bank statement before cooking.
+عدّل الرقم=Edit number
+ادفع ببنكك=Pay with Bankak
+المبلغ=Amount
+رقم الحساب=Account number
+باسم=Name
+انسخ رقم الحساب=Copy account number
+تم النسخ=Copied
+اكتب رقم الطلب في تعليق التحويل=Write this order number in the transfer comment
+رقم العملية=Transaction number
+أرسل رقم العملية=Send transaction number
+⏰ طلبك محجوز لوقت=⏰ Your order is booked for
+المندوب خرج بطلبك=Your rider is out.
+طلبك محجوز. حنجهزه في وقته=Your order is booked. We will cook it on time.
+المطعم مقفول الآن. نفتح يوميا الساعة=We are closed. We open daily at
+ممكن تطلب هسي لوقت لاحق=You can still order for later.
+المطعم مقفول مؤقتا=Temporarily closed
+الوقت المختار ما متاح. اختار وقت تاني=That time is not available. Pick another.
+رقم العملية غير صحيح=Invalid transaction number.
+رقم العملية ده مستعمل قبل كده=This transaction number was already used.
 إغلاق=Close`
 const key=s=>s.trim().replace(/[).:؟!… ]+$/,'')
 const EN=Object.fromEntries(D.split('\n').map(l=>l.split('=')))

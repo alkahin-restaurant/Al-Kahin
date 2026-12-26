@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { settings as S } from './settings'
 import { online, why } from './api'
 import { loggedIn, logout, riderLogin, demoRiderList, cachedRiderOrders, riderOrders, riderTake, riderDeliver } from './cashierApi'
+import { whenLabel } from './when'
 import './cashier.css'
 const fmt = n => Number(n).toLocaleString('en-US') + ' ' + S.currency
 const NAME = { confirmed: 'مؤكد', preparing: 'في التحضير', out_for_delivery: 'في الطريق', delivered: 'وصل' }
@@ -40,7 +41,7 @@ function Mine({ onOut }) {
   const o = orders?.find(x => x.id === openId)
   const active = orders?.filter(x => x.status !== 'delivered') ?? [], done = orders?.filter(x => x.status === 'delivered') ?? []
   const card = x => <button key={x.id} className={'ord rcard ' + x.status} onClick={() => { setOpen(x.id); window.scrollTo(0, 0) }}>
-    <b>#{x.id.toLocaleString('en-US',{useGrouping:false})}</b> · {NAME[x.status]}<br />{x.name} · {x.addr || 'بدون وصف'}<br />{fmt(x.total)}</button>
+    <b>#{x.id.toLocaleString('en-US',{useGrouping:false})}</b> · {NAME[x.status]}<br />{x.name} · {x.addr || 'بدون وصف'}<br />{fmt(x.total)}{x.payment === 'bankak' && ' · بنكك'}{x.scheduled && <><br />⏰ {whenLabel(x.scheduled)}</>}</button>
   return <div className="cashier">
     <header className="chead"><b>{S.name} · المندوب</b>{o ? <button className="ghost sm" onClick={() => setOpen(null)}>رجوع</button> : <button className="ghost sm" onClick={onOut}>خروج</button>}</header>
     {err && <p className="feebox bad" role="alert">{err}</p>}
@@ -53,6 +54,7 @@ function Mine({ onOut }) {
 
 function Detail({ o, reload }) {
   const [cash, setCash] = useState(o.total), [busy, setBusy] = useState(false), [err, setErr] = useState('')
+  const bk = o.payment === 'bankak', unpaid = bk && !o.paid
   const run = async fn => {
     setBusy(true); setErr('')
     try { await fn() } catch { setErr('ما اتحفظ. اتأكد من النت واضغط تاني.') }
@@ -65,11 +67,12 @@ function Detail({ o, reload }) {
     <a className="ghost big" href={`https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`} target="_blank" rel="noreferrer">📍 افتح المكان في الخريطة</a>
     <a className="ghost big" href={'tel:' + o.phone}>📞 اتصل بالزبون</a>
     <ul>{o.items.map((i, k) => <li key={k}>{i.q.toLocaleString('en-US')} × {i.name}{i.note && <em> ({i.note})</em>}</li>)}</ul>
-    <div className="sum tot"><span>المطلوب كاش</span><b>{fmt(o.total)}</b></div>
+    {o.scheduled && <p className="sched">⏰ مؤجل: <b>{whenLabel(o.scheduled)}</b></p>}
+    <div className="sum tot"><span>{!bk ? 'المطلوب كاش' : unpaid ? 'بنكك: ما اتأكد لسه' : 'مدفوع ببنكك، ما تستلم كاش'}</span><b>{fmt(o.total)}</b></div>
     {err && <p className="feebox bad" role="alert">{err}</p>}
-    {(o.status === 'confirmed' || o.status === 'preparing') && <button className="cta big" disabled={busy} onClick={() => run(() => riderTake(o))}>استلمت الطلب وطالع</button>}
-    {o.status === 'out_for_delivery' && <form className="mbox" onSubmit={e => { e.preventDefault(); if (confirm(`وصّلت الطلب واستلمت ${fmt(cash)}؟`)) run(() => riderDeliver(o, +cash)) }}>
-      <label>الكاش المستلم<input type="number" inputMode="numeric" min="0" required value={cash} onChange={e => setCash(e.target.value)} /></label>
+    {(o.status === 'confirmed' || o.status === 'preparing') && <button className="cta big" disabled={busy || unpaid} onClick={() => run(() => riderTake(o))}>استلمت الطلب وطالع</button>}
+    {o.status === 'out_for_delivery' && <form className="mbox" onSubmit={e => { e.preventDefault(); if (confirm(bk ? 'وصّلت الطلب؟' : `وصّلت الطلب واستلمت ${fmt(cash)}؟`)) run(() => riderDeliver(o, bk ? o.total : +cash)) }}>
+      {!bk && <label>الكاش المستلم<input type="number" inputMode="numeric" min="0" required value={cash} onChange={e => setCash(e.target.value)} /></label>}
       <button className="cta big" disabled={busy}>تم التوصيل</button></form>}
   </article>
 }

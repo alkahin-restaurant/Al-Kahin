@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { settings as S } from './settings'
 import { online, phoneKey, REWARD_EVERY, why } from './api'
-import { login, logout, loggedIn, fetchOrders, setStatus, loadAdmin, saveSettings, loadRiders, assignRider, nextCounts } from './cashierApi'
+import { login, logout, loggedIn, fetchOrders, setStatus, loadAdmin, saveSettings, loadRiders, assignRider, nextCounts, confirmPayment } from './cashierApi'
+import { whenLabel } from './when'
 import MenuAdmin from './MenuAdmin'
 import Riders from './Riders'
 import Stats from './Stats'
@@ -29,7 +30,7 @@ const waLink = o => {
 // الاستلام من المطعم بيمشي بنفس الحالات بأسماء مختلفة
 const PNAME = { ...NAME, out_for_delivery: 'جاهز', delivered: 'استلمه' }
 const PNEXT = { ...NEXT, preparing: ['out_for_delivery', 'جاهز للاستلام'], out_for_delivery: ['delivered', 'استلمه الزبون'] }
-const waText = o => o.pickup && o.status === 'out_for_delivery' ? 'طلبك جاهز، تعال استلمه.' : o.pickup && o.status === 'confirmed' ? 'تم تأكيد طلبك.' : WA[o.status]
+const waText = o => o.scheduled && o.status === 'confirmed' ? `تم تأكيد طلبك لوقت ${whenLabel(o.scheduled)}.` : o.payment === 'bankak' && !o.pickup && o.status === 'out_for_delivery' ? 'طلبك في الطريق ليك.' : o.pickup && o.status === 'out_for_delivery' ? 'طلبك جاهز، تعال استلمه.' : o.pickup && o.status === 'confirmed' ? 'تم تأكيد طلبك.' : WA[o.status]
 
 function beep(ctx) {
   [0, .25, .5].forEach(t => {
@@ -115,8 +116,14 @@ function Board({ onOut }) {
     try { await assignRider(o, id || null) } catch { setMsg('ما اتعيّن المندوب. جرّب تاني.') }
     await load(); setBusy(null)
   }
+  const pay = async (o, action) => {
+    setBusy(o.id); setMsg('')
+    try { await confirmPayment(o, action) } catch { setMsg('ما اتحفظ. ممكن الطلب اتغيّر، شوف حالته وجرّب تاني.') }
+    await load(); setBusy(null)
+  }
+  const payHelp = o => `https://wa.me/${intl(o.phone)}?text=${encodeURIComponent(`${S.name}: طلب رقم ${o.id}\nمحتاجين رقم عملية بنكك الصحيح عشان نبدأ التحضير.${o.token ? `\n${location.origin}${location.pathname}#order-${o.token}` : ''}`)}`
   const inTab = keys => (orders ?? []).filter(o => keys.includes(o.status))
-  const list = inTab(TABS.find(t => t[0] === tab)[2]); if (tab !== 'done') list.sort((a, b) => a.at - b.at)
+  const list = inTab(TABS.find(t => t[0] === tab)[2]); if (tab !== 'done') list.sort((a, b) => (a.scheduled || a.at) - (b.scheduled || b.at))
 
   return <div className="cashier">
     <header className="chead"><b>{S.name} · الكاشير</b><span>{admin && <button className={'openbtn ' + (admin.st.is_open ? 'on' : 'off')} onClick={toggleOpen}>{admin.st.is_open ? '🟢 مفتوح' : '🔴 مقفول'}</button>} <button className="ghost sm" onClick={onOut}>خروج</button></span></header>
@@ -129,6 +136,17 @@ function Board({ onOut }) {
     {orders === null ? <p className="cempty">جاري التحميل…</p> : !list.length ? <p className="cempty">ما في طلبات هنا.</p> :
       <div className="clist">{list.map(o => <article key={o.id} className={'ord ' + o.status}>
         <div className="ohead"><b>#{o.id.toLocaleString('en-US',{useGrouping:false})}</b><span>{(o.pickup ? PNAME : NAME)[o.status]}{o.pickup && ' · 🛍️ استلام'}</span><time>{new Date(o.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</time></div>
+        {o.scheduled && <p className="sched">⏰ مؤجل: <b>{whenLabel(o.scheduled)}</b></p>}
+        {o.payment === 'bankak' && o.status !== 'cancelled' && <div className={'paycard' + (o.paid ? ' ok' : '')}>
+          {o.paid ? <b>✓ مدفوع ببنكك · <bdi>{o.ref}</bdi></b> : <>
+            {o.ref ? <><p>رقم العملية: <b><bdi>{o.ref}</bdi></b></p>
+              <p>طابقه في كشف الحساب: {fmt(o.total)}، ورقم الطلب {o.id} في التعليق.</p>
+              <button className="cta" disabled={busy === o.id} onClick={() => pay(o, 'confirm')}>تأكدت من التحويل</button>
+              <button className="ghost sm" disabled={busy === o.id} onClick={() => pay(o, 'reject')}>الرقم غلط</button></>
+              : <p><b>بنكك: منتظرين رقم العملية من الزبون.</b></p>}
+            <a className="ghost sm" href={payHelp(o)} target="_blank" rel="noreferrer">كلّم الزبون</a>
+            <button className="ghost sm" disabled={busy === o.id} onClick={() => confirm(`تحوّل الطلب رقم ${o.id} لكاش؟`) && pay(o, 'cash')}>حوّلها كاش</button></>}
+        </div>}
         <ul>{o.items.map((i, k) => <li key={k}>{i.q.toLocaleString('en-US')} × {i.name}{i.note && <em> ({i.note})</em>}</li>)}</ul>
         {!['delivered', 'cancelled'].includes(o.status) && counts[phoneKey(o.phone)] % REWARD_EVERY === 0 && <p className="owner mbox">🎁 ده طلبه رقم {counts[phoneKey(o.phone)].toLocaleString('en-US')}: يستاهل هدية. اتصل بالرقم وأكد قبل ما تديها.</p>}
         {o.note && <p className="onote">ملاحظة: {o.note}</p>}
@@ -143,7 +161,8 @@ function Board({ onOut }) {
         <button className="ghost sm" onClick={() => setSlip({ ...o })}>🖨️ طباعة</button>
         {WA[o.status] && (o.status !== 'delivered' || o.token) && <a className="cta wa2 cwa" href={waLink(o)} target="_blank" rel="noreferrer">بلّغ الزبون في واتساب</a>}
         {NEXT[o.status] && <>
-          <button className="cta" disabled={busy === o.id} onClick={() => move(o, NEXT[o.status][0])}>{(o.pickup ? PNEXT : NEXT)[o.status][1]}</button>
+          {o.payment === 'bankak' && !o.paid && NEXT[o.status][0] !== 'confirmed' ? <p className="hint">أكّد التحويل أول عشان تبدأ التحضير.</p>
+            : <button className="cta" disabled={busy === o.id} onClick={() => move(o, NEXT[o.status][0])}>{(o.pickup ? PNEXT : NEXT)[o.status][1]}</button>}
           <button className="ghost cancel" disabled={busy === o.id} onClick={() => move(o, 'cancelled')}>إلغاء الطلب</button></>}
       </article>)}</div>}
     </>}
@@ -151,7 +170,9 @@ function Board({ onOut }) {
       <h2>{S.name}</h2><h3>طلب رقم {slip.id}</h3>
       <p>{new Date(slip.at).toLocaleString('en-US')}</p><hr />
       {slip.items.map((i, k) => <p key={k}><b>{i.q} × {i.name}</b>{i.note && <><br />({i.note})</>}</p>)}
-      {slip.note && <p>ملاحظة: {slip.note}</p>}<hr />
+      {slip.note && <p>ملاحظة: {slip.note}</p>}
+      {slip.scheduled && <p><b>مؤجل: {whenLabel(slip.scheduled)}</b></p>}
+      <p><b>{slip.payment !== 'bankak' ? 'الدفع: كاش' : slip.paid ? 'مدفوع ببنكك' : 'بنكك: ما اتأكد'}</b></p><hr />
       <p>{slip.name} · <span dir="ltr">{slip.phone}</span></p>{slip.addr && <p>{slip.addr}</p>}
       <p>{slip.pickup ? 'استلام من المطعم' : 'التوصيل: ' + fmt(slip.fee)}</p><p><b>الإجمالي: {fmt(slip.total)}</b></p>
     </div>}

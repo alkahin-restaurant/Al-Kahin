@@ -43,3 +43,8 @@
 .optrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .mbox .optrow input:not([type=checkbox]){flex:1;min-width:0;margin:0}
 .mbox .optrow label{margin:0;white-space:nowrap}
+
+.sched{background:#fff3c4;color:#1d1d1f;border-radius:10px;padding:8px 10px}
+.paycard{border:2px solid var(--hot);border-radius:12px;padding:10px;margin:8px 0}
+.paycard.ok{border-color:#1b7f3b;color:#14612c}
+.paycard .ghost{display:inline-block;margin:8px 0 0;margin-inline-end:6px;text-decoration:none}

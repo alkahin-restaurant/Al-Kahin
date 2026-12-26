@@ -39,9 +39,12 @@ export const loadAll = async () => {
   } }
 export const placeOrder = p => rpc('place_order', { p })
 export const getOrder = t => rpc('get_order', { t })
+export const submitPayment = (t, ref) => rpc('submit_payment', { t, ref })
 // رسائل الأخطاء من السيرفر
 export const ERR = { offline: 'الطلب من الموقع ما متاح هسي. كلّمنا في الواتساب.', closed: 'المطعم مقفول الآن.', out_of_range: 'ما بنوصّل للمكان ده.', item_unavailable: 'في صنف في سلتك نفد. ارجع للمنيو وعدّل الطلب.',
   too_many: 'طلبات كتيرة بنفس الرقم. جرّب بعد شوية.', bad_phone: 'رقم الهاتف غير صحيح.', bad_name: 'اكتب اسمك.', bad_location: 'حدّد موقعك على الخريطة.',
+  bad_time: 'الوقت المختار ما متاح. اختار وقت تاني.', bad_payment: 'طريقة الدفع غير صحيحة.',
+  bad_ref: 'رقم العملية غير صحيح.', dup_ref: 'رقم العملية ده مستعمل قبل كده.', cannot_pay: 'الطلب ده ما بيقبل رقم عملية. حدّث الصفحة.',
   bad_items: 'السلة فيها خلل. ارجع للمنيو.', bad_options: 'خيارات صنف اتغيرت. امسحه من السلة وضيفه تاني.', bad_qty: 'كمية غير صحيحة.' }
 
 // ---------- التقييم والولاء ----------

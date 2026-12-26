@@ -38,10 +38,12 @@ export async function login(email, password, role = 'cashier') {
 const DEMO = ['new', 'preparing', 'out_for_delivery', 'delivered']
 const fromDemo = o => ({ id: o.id, status: o.cancelled ? 'cancelled' : (o.cs || DEMO[o.status]), at: o.at, name: o.name, phone: o.phone, addr: o.addr, note: o.note,
   lat: o.loc?.lat, lng: o.loc?.lng, fee: o.fee, total: o.total, items: o.items.map(i => ({ name: i.name, q: i.q, price: i.price, note: i.note })),
-  pickup: !!o.pickup, rider_id: o.rider_id ?? null, cash: o.cash ?? null, settled: !!o.settled, deliveredAt: o.deliveredAt })
+  pickup: !!o.pickup, rider_id: o.rider_id ?? null, cash: o.cash ?? null, settled: !!o.settled, deliveredAt: o.deliveredAt,
+  payment: o.payment || 'cash', ref: o.ref || null, paid: !!o.paid, scheduled: o.scheduled || null })
 const fromDb = o => ({ id: o.id, token: o.token, status: o.status, at: Date.parse(o.created_at), name: o.customer_name, phone: o.phone, addr: o.address_note, note: o.notes,
   lat: o.lat, lng: o.lng, fee: +o.delivery_fee, total: +o.total, items: o.order_items.map(i => ({ name: i.name, q: i.qty, price: +i.price, note: i.note })),
-  pickup: o.pickup, rider_id: o.rider_id, cash: o.cash_collected == null ? null : +o.cash_collected, settled: o.cash_settled, deliveredAt: o.delivered_at && Date.parse(o.delivered_at) })
+  pickup: o.pickup, rider_id: o.rider_id, cash: o.cash_collected == null ? null : +o.cash_collected, settled: o.cash_settled, deliveredAt: o.delivered_at && Date.parse(o.delivered_at),
+  payment: o.payment_method || 'cash', ref: o.payment_ref, paid: !!o.paid_at, scheduled: o.scheduled_for ? Date.parse(o.scheduled_for) : null })
 
 // ---------- المنيو والإعدادات ----------
 export async function loadAdmin() {
@@ -78,7 +80,7 @@ export async function uploadPhoto(file) {
 export async function fetchOrders() {
   if (!online) return read(OKEY, []).map(fromDemo)
   const d = new Date(); d.setHours(0, 0, 0, 0)
-  const rows = await req(`orders?select=*,order_items(*)&or=(status.in.(new,confirmed,preparing,out_for_delivery),created_at.gte.${d.toISOString()})&order=created_at.desc&limit=200`)
+  const rows = await req(`orders?select=*,order_items(*)&or=(status.in.(new,confirmed,preparing,out_for_delivery),created_at.gte.${d.toISOString()},delivered_at.gte.${d.toISOString()})&order=created_at.desc&limit=200`)
   return rows.map(fromDb)
 }
 
@@ -86,12 +88,18 @@ const STEP = { new: 0, confirmed: 1, preparing: 1, out_for_delivery: 2, delivere
 const patchDemo = (ids, patch) => write(OKEY, read(OKEY, []).map(x => ids.includes(x.id) ? { ...x, ...patch } : x))
 export async function setStatus(o, to) {
   if (!online) {
-    patchDemo([o.id], to === 'cancelled' ? { cancelled: true } : { cs: to, status: STEP[to], ...(to === 'delivered' && { deliveredAt: Date.now(), ...(o.rider_id && { cash: o.total }) }) })
+    patchDemo([o.id], to === 'cancelled' ? { cancelled: true } : { cs: to, status: STEP[to], ...(to === 'delivered' && { deliveredAt: Date.now(), ...(o.rider_id && { cash: o.payment === 'bankak' ? 0 : o.total, settled: o.payment === 'bankak' }) }) })
     return
   }
   // الشرط على الحالة القديمة يمنع الكتابة فوق تغيير من جهاز تاني
   const rows = await req(`orders?id=eq.${o.id}&status=eq.${o.status}`, { method: 'PATCH', body: JSON.stringify({ status: to, ...(to === 'delivered' && { delivered_at: new Date().toISOString(), ...(o.rider_id && { cash_collected: o.total }) }) }) })
   if (!rows.length) throw new Error('changed')
+}
+
+// تحويل بنكك: confirm تأكيد، reject رقم غلط، cash تحويل لكاش
+export async function confirmPayment(o, action) {
+  if (!online) return patchDemo([o.id], action === 'confirm' ? { paid: true } : action === 'reject' ? { ref: null } : { payment: 'cash', ref: null })
+  await req('rpc/confirm_payment', { method: 'POST', body: JSON.stringify({ p_id: o.id, action }) })
 }
 
 // ---------- المناديب (من جهة الكاشير) ----------
@@ -142,7 +150,7 @@ export async function riderTake(o) {
   await req('rpc/rider_take', { method: 'POST', body: JSON.stringify({ oid: o.id }) })
 }
 export async function riderDeliver(o, amount) {
-  if (!online) return patchDemo([o.id], { cs: 'delivered', status: 3, cash: amount, deliveredAt: Date.now() })
+  if (!online) return patchDemo([o.id], { cs: 'delivered', status: 3, cash: o.payment === 'bankak' ? 0 : amount, settled: o.payment === 'bankak', deliveredAt: Date.now() })
   await req('rpc/rider_mark_delivered', { method: 'POST', body: JSON.stringify({ oid: o.id, amount }) })
 }
 

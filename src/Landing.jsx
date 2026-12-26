@@ -11,7 +11,7 @@ import InstallStrip from './Pwa'
 
 const fmt = n => n.toLocaleString('en-US') + ' ' + S.currency
 
-export default function Landing({ go, closed, temp, openAt }) {
+export default function Landing({ go, closed, later, temp, openAt }) {
   const lang = useLang()
   const [rv, setRv] = useState(null)
   const [active, setActive] = useState('home')
@@ -80,7 +80,7 @@ export default function Landing({ go, closed, temp, openAt }) {
       <div className="ed-nav-actions"><LangBtn/><button className="ed-order" onClick={() => go('menu')}>اطلب الآن</button></div>
     </header>
     
-    {closed&&<div className="ed-closed" role="status">{en?(temp?'We are closed for now':`We are closed · We open at ${openAt.split(' ')[0]} AM`):(temp?'المطعم مقفول مؤقتا':`المطعم مقفول الآن · بنفتح الساعة ${openAt}`)}</div>}
+    {closed&&<div className="ed-closed" role="status">{en?(temp?'We are closed for now':`We are closed · We open at ${openAt.split(' ')[0]} AM`):(temp?'المطعم مقفول مؤقتا':`المطعم مقفول الآن · بنفتح الساعة ${openAt}`)}{later&&!temp&&<> · {en?'Order for later':'احجز طلبك لوقت لاحق'}</>}</div>}
     <main>
       <section className="ed-hero v3-hero" id="home">
         <div className="ed-hero-image">{S.heroVideo?<video src={S.heroVideo} autoPlay muted loop playsInline/>:<Photo item={heroItem}/>}</div><div className="ed-hero-shape" />

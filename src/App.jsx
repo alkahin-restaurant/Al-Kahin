@@ -1,9 +1,10 @@
 import {useState,useMemo,useEffect} from 'react'
 import {settings as S} from './settings'
 import {categories,items,applyMenu} from './menu'
-import {online,DEMO_KEY,demoRatings,loyalty,REWARD_EVERY,loadAll,placeOrder,getOrder,ERR,why} from './api'
+import {online,DEMO_KEY,demoRatings,loyalty,REWARD_EVERY,loadAll,placeOrder,getOrder,submitPayment,ERR,why} from './api'
+import {openAtTime,slots,whenLabel} from './when'
 import Landing from './Landing'
-import {LangBtn} from './i18n'
+import {LangBtn,useLang} from './i18n'
 import Photo from './Photo'
 import Deal from './Deal'
 import Rate from './Rate'
@@ -23,8 +24,6 @@ const KEY='kahin_customer'
 // الوقت من السيرفر، ما من ساعة التلفون
 let skew=0
 const syncTime=()=>fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('date'));if(d)skew=d+1000*(+r.headers.get('age')||0)-Date.now()}).catch(()=>{})
-const isOpen=()=>{const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'numeric',hourCycle:'h23',timeZone:'Africa/Khartoum'}).format(new Date(Date.now()+skew))),o=S.openHour,c=S.closeHour
-  return !S.forceClosed&&(o<c?h>=o&&h<c:h>=o||h<c)}
 const OKEY='kahin_orders'
 const loadOrders=()=>{try{return JSON.parse(localStorage.getItem(OKEY)||'[]')}catch{return[]}}
 const saveOrders=o=>{try{localStorage.setItem(OKEY,JSON.stringify(o.slice(0,20)))}catch{}}
@@ -33,6 +32,9 @@ const STEPS=['استلمنا طلبك','نجهّز طلبك','في الطريق 
 const NOTE=['الكاشير حيتصل بيك لتأكيد الطلب.','المطبخ بجهّز أكلك هسي.','المندوب خرج بطلبك. جهّز الكاش.','بالهناء والعافية! شكرا لطلبك.']
 const PSTEPS=['استلمنا طلبك','نجهّز طلبك','جاهز للاستلام','استلمته']
 const PNOTE=['المطعم حيتصل بيك لتأكيد الطلب.','المطبخ بجهّز أكلك هسي.','طلبك جاهز، تعال استلمه.','بالهناء والعافية! شكرا لطلبك.']
+// الطلب المؤجل المؤكد ما بدخل المطبخ لحد ما يجي وقته
+const stepOf=r=>r.status==='confirmed'&&r.scheduled_for?0:MAP[r.status]
+const payOf=r=>({payment:r.payment||'cash',ref:r.payment_ref||null,paid:!!r.paid,scheduled:r.scheduled_for?Date.parse(r.scheduled_for):null})
 const keyOf=(id,opts=[])=>JSON.stringify([id,[...opts].sort()])
 const hour12=h=>(h%12||12).toLocaleString('en-US')+(h<12?' صباحا':' مساء')
 
@@ -51,7 +53,9 @@ export default function App(){
   const [dbOpen,setDbOpen]=useState(null),[loadErr,setLoadErr]=useState(''),[ver,bump]=useState(0)
   // للتجربة والمطعم مقفول: أضف ?test=1 في آخر الرابط (يشتغل بس لمن demo: true)
   const test=S.demo&&/[?&]test/.test(location.search)
-  const open=test||(dbOpen!==false&&isOpen())
+  // زر القفل بتاع الكاشير بيوقف كل شيء. برا ساعات العمل ممكن تطلب لوقت لاحق
+  const canOrder=test||(dbOpen!==false&&!S.forceClosed)
+  const openNow=test||(canOrder&&openAtTime(Date.now()+skew))
   const toggleNote=(k,c)=>setNotes(n=>{const p=(n[k]||'').split('، ').filter(Boolean),next=p.includes(c)?p.filter(x=>x!==c):[...p.filter(x=>x!==OPP[c]),c];return{...n,[k]:next.join('، ').slice(0,80)}})
   useEffect(()=>{let alive=true
     const load=()=>loadAll().then(({cats,its,st,stale})=>{if(!alive)return;applyMenu(cats,its,st);S.restaurant={lat:st.lat,lng:st.lng}
@@ -64,10 +68,10 @@ export default function App(){
   useEffect(()=>{const sync=e=>{if(e.key===OKEY)setOrders(loadOrders())};addEventListener('storage',sync);return()=>removeEventListener('storage',sync)},[])
   useEffect(()=>{const m=location.hash.match(/^#order-(\d+)$/);if(m){const o=orders.find(x=>x.id===+m[1]);if(o){setOrder(o);setView('status')}}},[])
   useEffect(()=>{const m=location.hash.match(/^#order-([0-9a-f-]{36})$/i);if(!m||!online)return
-    getOrder(m[1]).then(r=>{if(!r)return;const o={id:r.id,token:m[1],status:MAP[r.status]??0,pickup:r.pickup,rated:r.rated,cancelled:r.status==='cancelled',at:Date.parse(r.created_at),name:r.name,fee:r.fee,total:r.total,items:r.items}
+    getOrder(m[1]).then(r=>{if(!r)return;const o={id:r.id,token:m[1],status:stepOf(r)??0,...payOf(r),pickup:r.pickup,rated:r.rated,cancelled:r.status==='cancelled',at:Date.parse(r.created_at),name:r.name,fee:r.fee,total:r.total,items:r.items}
       setOrders(p=>p.some(x=>x.id===o.id)?p:[o,...p]);setOrder(o);setView('status')}).catch(()=>{})},[])
   useEffect(()=>{if(view!=='status'||!online||!order?.token)return
-    const tick=()=>getOrder(order.token).then(r=>{if(!r)return;setOrders(p=>{const all=p.map(o=>o.id===order.id?{...o,status:MAP[r.status]??o.status,rated:r.rated,cancelled:r.status==='cancelled'}:o);saveOrders(all);return all})}).catch(()=>{})
+    const tick=()=>getOrder(order.token).then(r=>{if(!r)return;setOrders(p=>{const all=p.map(o=>o.id===order.id?{...o,...payOf(r),status:stepOf(r)??o.status,rated:r.rated,cancelled:r.status==='cancelled',total:r.total}:o);saveOrders(all);return all})}).catch(()=>{})
     tick();const t=setInterval(tick,10000);return()=>clearInterval(t)},[view,order?.token])
   useEffect(()=>{if(history.state?.v===view)return;view==='home'?history.replaceState(null,''):history.pushState({v:view},'')},[view])
   useEffect(()=>{const pop=e=>setView(e.state?.v||'home');addEventListener('popstate',pop);return()=>removeEventListener('popstate',pop)},[])
@@ -84,9 +88,12 @@ export default function App(){
   const home=()=>setView('home')
   const place=async o=>{const its=lines.map(l=>({id:l.id,q:l.q,note:l.note,name:l.name,price:l.price,opts:l.opts}));let n={...o,status:0,at:Date.now(),items:its}
     if(!online&&!S.demo)throw new Error('offline')
-    if(online){const r=await placeOrder({name:o.name,phone:o.phone,address_note:o.addr,notes:o.note,pickup:o.pickup,lat:o.loc?.lat,lng:o.loc?.lng,items:its.map(({id,q,note,opts})=>({id,q,note,opts}))})
-      n={...n,id:r.id,token:r.token,fee:r.fee,total:r.total}}
+    if(online){const r=await placeOrder({name:o.name,phone:o.phone,address_note:o.addr,notes:o.note,pickup:o.pickup,payment:o.payment,scheduled_for:o.scheduled?new Date(o.scheduled).toISOString():'',lat:o.loc?.lat,lng:o.loc?.lng,items:its.map(({id,q,note,opts})=>({id,q,note,opts}))})
+      n={...n,id:r.id,token:r.token,fee:r.fee,total:r.total,...payOf(r)}}
     const all=[n,...orders];setOrders(all);saveOrders(all);setOrder(n);setCart({});setNotes({});setView('status')}
+  const pay=async(o,ref)=>{
+    if(online)await submitPayment(o.token,ref)
+    const all=loadOrders().map(x=>x.id===o.id?{...x,ref}:x);setOrders(all);saveOrders(all)}
   const advance=id=>{const all=orders.map(o=>o.id===id?{...o,status:Math.min(3,o.status+1)}:o);setOrders(all);saveOrders(all)}
   const reorder=o=>{const c={},n={};o.items.forEach(l=>{const it=items.find(i=>i.id===l.id),want=l.opts||[];if(!it||it.soldOut)return
     const have=(it.options||[]).filter(x=>want.includes(x.name));if(have.length!==want.length||((it.options||[]).some(x=>x.size)&&!have.some(x=>x.size)))return
@@ -104,30 +111,30 @@ export default function App(){
     <button onClick={()=>{setView('menu');setSheet(true)}}>{icon('M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2')}السلة{count>0&&<em>{count.toLocaleString('en-US')}</em>}</button>
     <a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" className="wa-ico"><path d={siWhatsapp.path}/></svg>واتساب</a>
   </nav>
-  if(view==='home')return <><Landing closed={!open} temp={isOpen()} openAt={hour12(S.openHour)} go={(v,m,i)=>{if(m)setMode(m);setView(v);if(i&&open&&!i.soldOut)addItem(i)}}/>{tabs}</>
-  if(view==='status'&&cur)return <Status o={cur} onHome={home} onMenu={()=>setView('menu')} onReorder={()=>reorder(cur)} advance={()=>advance(cur.id)}/>
-  if(view==='checkout'&&lines.length)return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={open} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
+  if(view==='home')return <><Landing closed={!openNow} later={canOrder} temp={openAtTime(Date.now()+skew)} openAt={hour12(S.openHour)} go={(v,m,i)=>{if(m)setMode(m);setView(v);if(i&&canOrder&&!i.soldOut)addItem(i)}}/>{tabs}</>
+  if(view==='status'&&cur)return <Status o={cur} onHome={home} onMenu={()=>setView('menu')} onReorder={()=>reorder(cur)} onPay={ref=>pay(cur,ref)} advance={()=>advance(cur.id)}/>
+  if(view==='checkout'&&lines.length)return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={canOrder} openNow={openNow} now={Date.now()+skew} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
 
   const term=q.trim()
   const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و')
   const found=term?items.filter(i=>norm(i.name+' '+i.desc).includes(norm(term))):[]
-  const card=i=>{const out=i.soldOut,dis=out||!open
+  const card=i=>{const out=i.soldOut,dis=out||!canOrder
     return <article key={i.id} className={'item'+(out?' out':'')}>
       <div className="pic" aria-hidden><Photo item={i}/>
         {i.popular&&!out&&<span className="tag">🔥 الأكثر طلبا</span>}{out&&<span className="soldtag">نفد</span>}</div>
       <div className="info"><h3>{i.name}</h3><p>{i.desc}</p>
         <div className="row"><b>{fmt(i.price)}</b>
           {cart[keyOf(i.id)]&&!i.options?.length?<Stepper q={cart[keyOf(i.id)]} add={d=>add(keyOf(i.id),d)}/>
-            :<button className="add" disabled={dis} onClick={()=>addItem(i)}>{out?'نفد':open?(i.options?.length?'اختار':'أضف'):'مقفول'}</button>}
+            :<button className="add" disabled={dis} onClick={()=>addItem(i)}>{out?'نفد':canOrder?(i.options?.length?'اختار':'أضف'):'مقفول'}</button>}
         </div></div></article>}
 
   return <>
     <Header count={count} onCart={()=>setSheet(true)} onOrder={()=>go(categories[0].id)} onHome={home}/>
     {loadErr&&<div className="closed" role="alert">المنيو ما اتحدّث من قاعدة البيانات. {loadErr}</div>}
-    {!open&&<div className="closed" role="status">المطعم مقفول الآن. نفتح يوميا الساعة {hour12(S.openHour)}.</div>}
+    {!openNow&&<div className="closed" role="status">{canOrder?<><span>المطعم مقفول الآن. نفتح يوميا الساعة </span>{hour12(S.openHour)}. <span>ممكن تطلب هسي لوقت لاحق.</span></>:<span>المطعم مقفول مؤقتا.</span>}</div>}
     {last&&<div className="lastorder"><div><b>طلبك الأخير #{last.id.toLocaleString('en-US',{useGrouping:false})}</b><small>{(last.pickup?PSTEPS:STEPS)[last.status]}</small></div>
       <div><button className="ghost sm" onClick={()=>{setOrder(last);setView('status')}}>تابع</button><button className="ghost sm" onClick={()=>reorder(last)}>اطلب تاني</button></div></div>}
-    {deal&&<Deal item={deal} fmt={fmt} action={open?'أضف للسلة':'مقفول'} disabled={!open} onClick={()=>addItem(deal)}/>}
+    {deal&&<Deal item={deal} fmt={fmt} action={canOrder?'أضف للسلة':'مقفول'} disabled={!canOrder} onClick={()=>addItem(deal)}/>}
     <div className="searchbar"><input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="فتّش على وجبة…" aria-label="بحث"/></div>
     <div className="suggest">{(term?found:items.filter(i=>i.popular)).slice(0,5).map(i=><button key={i.id} onClick={()=>setQ(i.name)}>{i.imgs[0]&&<img src={i.imgs[0]} alt=""/>}{i.name}</button>)}</div>
     {!term&&<nav className="tabs">{categories.map(c=><button key={c.id} className={cat===c.id?'on':''} onClick={()=>go(c.id)}>{c.name}</button>)}</nav>}
@@ -150,7 +157,7 @@ export default function App(){
         <div className="sum"><span>الطلبات</span><b>{fmt(sub)}</b></div>
         <div className="sum"><span>التوصيل</span><b>{mode==='pickup'?'استلام من المطعم':'حسب موقعك'}</b></div>
         <div className="sum tot"><span>الإجمالي بدون التوصيل</span><b>{fmt(sub)}</b></div>
-        <button className="cta" disabled={!open} onClick={()=>{setSheet(false);setView('checkout')}}>{open?'إتمام الطلب':'المطعم مقفول الآن'}</button></>}
+        <button className="cta" disabled={!canOrder} onClick={()=>{setSheet(false);setView('checkout')}}>{canOrder?'إتمام الطلب':'المطعم مقفول الآن'}</button></>}
     </div></div>}
     {tabs}
     {picker}
@@ -172,8 +179,13 @@ function Picker({item,fmt,onAdd,onClose}){
 
 function Stepper({q,add}){return <div className="step"><button onClick={()=>add(1)} aria-label="زيادة">+</button><span>{q.toLocaleString('en-US')}</span><button onClick={()=>add(-1)} aria-label="نقصان">−</button></div>}
 
-function Checkout({mode,setMode,lines,sub,open,onBack,onSend,onHome}){
-  const pickup=mode==='pickup'
+function Checkout({mode,setMode,lines,sub,open,openNow,now,onBack,onSend,onHome}){
+  const pickup=mode==='pickup', en=useLang()==='en'
+  const [later,setLater]=useState(false),[slot,setSlot]=useState(0),[payment,setPayment]=useState('cash')
+  const sched=later||!openNow, times=slots(now)
+  // لو الوقت المختار فات، نخلي الزبون يختار تاني بدل ما نغيره من نفسنا
+  const at=!sched?null:!slot?times[0]:times.includes(slot)?slot:null
+  const bankak=!!S.bankak.account
   const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}})()
   const [f,setF]=useState({name:saved?.name||'',phone:saved?.phone||'',addr:saved?.addr||'',note:''})
   const [loc,setLoc]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState('')
@@ -182,10 +194,10 @@ function Checkout({mode,setMode,lines,sub,open,onBack,onSend,onHome}){
   useEffect(()=>{setPoints(null);if(!/^\+?\d{9,14}$/.test(phone))return;let alive=true
     const t=setTimeout(()=>loyalty(phone).then(n=>alive&&setPoints(n)).catch(()=>{}),600);return()=>{alive=false;clearTimeout(t)}},[phone])
   const fee=pickup?{ok:true,fee:0}:loc?calcFee(loc):null, feeOk=fee?.ok, total=sub+(feeOk?fee.fee:0)
-  const ok=!busy&&open&&f.name.trim()&&/^\+?\d{9,14}$/.test(f.phone.replace(/\s/g,''))&&feeOk
+  const ok=!busy&&open&&(!sched||at)&&f.name.trim()&&/^\+?\d{9,14}$/.test(f.phone.replace(/\s/g,''))&&feeOk
   const send=async()=>{try{localStorage.setItem(KEY,JSON.stringify({name:f.name,phone:f.phone,addr:f.addr}))}catch{}
     setBusy(true);setErr('')
-    try{await onSend({id:Math.floor(1000+Math.random()*9000),...f,pickup,loc:pickup?null:loc,fee:fee.fee,total})}
+    try{await onSend({id:Math.floor(1000+Math.random()*9000),...f,pickup,loc:pickup?null:loc,fee:fee.fee,total,payment:bankak?payment:'cash',scheduled:at})}
     catch(e){console.error(e);setErr(ERR[e.message]||'ما قدرنا نرسل الطلب. '+why(e));setBusy(false)}}
   return <><Header onOrder={onBack} onHome={onHome}/><div className="page">
     <button className="back" onClick={onBack}>رجوع للمنيو</button>
@@ -202,30 +214,63 @@ function Checkout({mode,setMode,lines,sub,open,onBack,onSend,onHome}){
         :<p className="feebox bad">نعتذر، ما بنوصّل للمكان ده. حرّك الدبوس لمكان داخل منطقة التوصيل (الدائرة على الخريطة).</p>)}
       <label>وصف المكان (اختياري)<textarea rows="2" value={f.addr} onChange={set('addr')} placeholder="مثال: الكدرو، جنب المحطة، بيت أخضر"/></label></>}
       <label>ملاحظات للطلب (اختياري)<input value={f.note} onChange={set('note')}/></label></div>
+    <div className="box"><h2>وقت الطلب</h2>
+      <div className="modepick"><button className={sched?'':'on'} disabled={!openNow} onClick={()=>setLater(false)}>هسي</button><button className={sched?'on':''} onClick={()=>setLater(true)}>وقت لاحق</button></div>
+      {sched&&<select className="whenpick" aria-label="وقت الطلب" value={at??''} onChange={e=>setSlot(+e.target.value)}>
+        {!at&&<option value="">{en?'Pick a time':'اختار الوقت'}</option>}{times.map(t=><option key={t} value={t}>{whenLabel(t,en,now)}</option>)}</select>}</div>
+    {bankak&&<div className="box"><h2>طريقة الدفع</h2>
+      <div className="modepick">{[['cash','💵 كاش'],['bankak','📱 بنكك']].map(([k,n])=><button key={k} className={payment===k?'on':''} onClick={()=>setPayment(k)}>{n}</button>)}</div>
+      {payment==='bankak'&&<p className="hint">أرسل الطلب أول، وبعدها حنديك رقم الحساب ورقم الطلب عشان تحوّل.</p>}</div>}
     <div className="box"><h2>طلبك</h2>
       {lines.map(l=><div key={l.key} className="sum"><span>{l.q.toLocaleString('en-US')} × {l.name}{l.note&&<small className="ln"> ({l.note})</small>}</span><b>{fmt(l.q*l.price)}</b></div>)}
       {!pickup&&<div className="sum"><span>التوصيل</span><b>{feeOk?fmt(fee.fee):'بعد تحديد موقعك'}</b></div>}
-      <div className="sum tot"><span>الإجمالي عند الاستلام</span><b>{fmt(total)}</b></div></div>
+      <div className="sum tot"><span>{bankak&&payment==='bankak'?'الإجمالي':'الإجمالي عند الاستلام'}</span><b>{fmt(total)}</b></div></div>
     <button className="cta" disabled={!ok} onClick={send}>{busy?'جاري الإرسال…':open?'أرسل الطلب':'المطعم مقفول الآن'}</button>
     {err&&<p className="feebox bad">{err}</p>}
     {open&&!ok&&!busy&&<p className="hint c">{pickup?'اكتب اسمك ورقمك.':'اكتب اسمك ورقمك وحدّد موقعك على الخريطة.'}</p>}
   </div></>
 }
 
-function Status({o,onHome,onMenu,onReorder,advance}){
+function Status({o,onHome,onMenu,onReorder,onPay,advance}){
+  const en=useLang()==='en', bk=o.payment==='bankak'
+  const note=o.scheduled&&o.status===0?'طلبك محجوز. حنجهزه في وقته.':bk&&!o.pickup&&o.status===2?'المندوب خرج بطلبك.':(o.pickup?PNOTE:NOTE)[o.status]
   const t=new Date(o.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
   const st=i=>(i<o.status||o.status===3)?'done':i===o.status?'now':''
   return <><Header onOrder={onMenu} onHome={onHome}/><div className="page">
     <h1 className="ph">طلب رقم {o.id.toLocaleString('en-US',{useGrouping:false})}</h1>
-    {o.cancelled?<p className="feebox bad">تم إلغاء الطلب. كلّمنا في واتساب لو في استفسار.</p>:<p className="stnote">{(o.pickup?PNOTE:NOTE)[o.status]}</p>}
+    {o.cancelled?<p className="feebox bad">تم إلغاء الطلب. كلّمنا في واتساب لو في استفسار.</p>:<p className="stnote">{note}</p>}
+    {o.scheduled&&!o.cancelled&&o.status<3&&<p className="feebox ok"><span>⏰ طلبك محجوز لوقت</span> <b>{whenLabel(o.scheduled,en)}</b></p>}
+    {bk&&!o.cancelled&&<PayBox o={o} onPay={onPay}/>}
     <ol className="steps">{(o.pickup?PSTEPS:STEPS).map((s,i)=><li key={i} className={st(i)}><i>{st(i)==='done'?'✓':(i+1).toLocaleString('en-US')}</i><span>{s}{i===0&&<small> · {t}</small>}</span></li>)}</ol>
     {o.status===3&&!o.cancelled&&(!online||o.token)&&<Rate o={o} done={online?o.rated:demoRatings().some(r=>r.order_id===o.id)}/>}
     <div className="box"><h2>طلبك</h2>
       {o.items.map((l,k)=>{const it=items.find(x=>x.id===l.id),nm=l.name||it?.name,pr=l.price??it?.price;return nm&&<div key={k} className="sum"><span>{l.q.toLocaleString('en-US')} × {nm}{l.note&&<small className="ln"> ({l.note})</small>}</span><b>{fmt(l.q*pr)}</b></div>})}
       {!o.pickup&&<div className="sum"><span>التوصيل</span><b>{fmt(o.fee??S.deliveryFee)}</b></div>}
-      <div className="sum tot"><span>الإجمالي {o.pickup?'(كاش عند الاستلام)':'(كاش للمندوب)'}</span><b>{fmt(o.total)}</b></div></div>
+      <div className="sum tot"><span>الإجمالي {bk?'(بنكك)':o.pickup?'(كاش عند الاستلام)':'(كاش للمندوب)'}</span><b>{fmt(o.total)}</b></div></div>
     <a className="cta wa2" href={`https://wa.me/${S.whatsapp}?text=${encodeURIComponent('بخصوص طلبي رقم '+o.id)}`} target="_blank" rel="noreferrer">كلّم المطعم في واتساب</a>
     <button className="cta" onClick={onReorder}>اطلب تاني نفس الطلب</button>
     <button className="ghost" style={{marginTop:10}} onClick={onMenu}>رجوع للمنيو</button>
     {S.demo&&!online&&o.status<3&&<button className="demo" onClick={advance}>للعرض فقط: تقدّم الحالة ←</button>}
   </div></>}
+
+
+function PayBox({o,onPay}){
+  const [ref,setRef]=useState(''),[edit,setEdit]=useState(false),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[copied,setCopied]=useState(false)
+  if(o.paid)return <p className="feebox ok">✓ تم تأكيد التحويل. طلبك مدفوع.</p>
+  if(o.ref&&!edit)return <div className="box paybox"><h2>استلمنا رقم العملية</h2><p className="refno"><bdi>{o.ref}</bdi></p><p>الكاشير بيتأكد منه في كشف الحساب قبل التحضير.</p>
+    <button className="ghost" onClick={()=>{setRef(o.ref);setEdit(true)}}>عدّل الرقم</button></div>
+  const send=async e=>{e.preventDefault();setBusy(true);setErr('')
+    try{await onPay(ref.trim());setEdit(false)}catch(x){setErr(ERR[x.message]||'ما قدرنا نرسل الرقم. '+why(x))}
+    setBusy(false)}
+  const copy=()=>navigator.clipboard?.writeText(S.bankak.account).then(()=>setCopied(true)).catch(()=>{})
+  return <form className="box paybox" onSubmit={send}><h2>ادفع ببنكك</h2>
+    <div className="sum"><span>المبلغ</span><b>{fmt(o.total)}</b></div>
+    <div className="sum"><span>رقم الحساب</span><b><bdi>{S.bankak.account}</bdi></b></div>
+    <div className="sum"><span>باسم</span><b>{S.bankak.name}</b></div>
+    <button type="button" className="ghost" onClick={copy}>{copied?'تم النسخ':'انسخ رقم الحساب'}</button>
+    <p className="paynote"><span>اكتب رقم الطلب في تعليق التحويل</span> <b>{o.id}</b></p>
+    <label>رقم العملية<input value={ref} onChange={e=>setRef(e.target.value)} dir="ltr" maxLength={40} autoComplete="off" required/></label>
+    <button className="cta" disabled={busy}>أرسل رقم العملية</button>
+    {err&&<p className="feebox bad" role="alert">{err}</p>}
+  </form>
+}
