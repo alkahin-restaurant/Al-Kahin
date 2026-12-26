@@ -91,9 +91,6 @@ const byName = {
   'ليمون بالنعناع': 'lemon',
 }
 
-// صورة صف من جدول المنيو (للوحة الإدارة)
-export const imgFor = i => i.image_url || (art[byName[i.name?.trim()]] || art[i.image_key])?.imgs?.[0]
-
 // يستبدل المنيو التجريبي بالمنيو الحقيقي من قاعدة البيانات
 export function applyMenu(cats, its, st) {
   categories.splice(0, categories.length, ...cats.map(c => ({ id: c.id, name: c.name })))

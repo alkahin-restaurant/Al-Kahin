@@ -2,7 +2,7 @@ import {useState,useMemo,useEffect} from 'react'
 import {settings as S} from './settings'
 import {categories,items,applyMenu} from './menu'
 import {online,DEMO_KEY,demoRatings,loyalty,REWARD_EVERY,loadAll,placeOrder,getOrder,submitPayment,ERR,why} from './api'
-import {openAtTime,slots,whenLabel,serverNow,syncTime} from './when'
+import {openAtTime,slots,whenLabel} from './when'
 import Landing from './Landing'
 import {LangBtn,useLang} from './i18n'
 import Photo from './Photo'
@@ -20,6 +20,10 @@ const WATER='مياه معدنية'
 const chipsFor=l=>l.name===WATER?['باردة']:CHIPS[categories.find(c=>c.id===l.cat)?.name]||['بدون بصل','بدون شطة']
 const fmt=n=>n.toLocaleString('en-US')+' '+S.currency
 const KEY='kahin_customer'
+// الساعة بتوقيت السودان مهما كانت ساعة الجهاز
+// الوقت من السيرفر، ما من ساعة التلفون
+let skew=0
+const syncTime=()=>fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('date'));if(d)skew=d+1000*(+r.headers.get('age')||0)-Date.now()}).catch(()=>{})
 const OKEY='kahin_orders'
 const loadOrders=()=>{try{return JSON.parse(localStorage.getItem(OKEY)||'[]')}catch{return[]}}
 const saveOrders=o=>{try{localStorage.setItem(OKEY,JSON.stringify(o.slice(0,20)))}catch{}}
@@ -51,7 +55,7 @@ export default function App(){
   const test=S.demo&&/[?&]test/.test(location.search)
   // زر القفل بتاع الكاشير بيوقف كل شيء. برا ساعات العمل ممكن تطلب لوقت لاحق
   const canOrder=test||(dbOpen!==false&&!S.forceClosed)
-  const openNow=test||(canOrder&&openAtTime(serverNow()))
+  const openNow=test||(canOrder&&openAtTime(Date.now()+skew))
   const toggleNote=(k,c)=>setNotes(n=>{const p=(n[k]||'').split('، ').filter(Boolean),next=p.includes(c)?p.filter(x=>x!==c):[...p.filter(x=>x!==OPP[c]),c];return{...n,[k]:next.join('، ').slice(0,80)}})
   useEffect(()=>{let alive=true
     const load=()=>loadAll().then(({cats,its,st,stale})=>{if(!alive)return;applyMenu(cats,its,st);S.restaurant={lat:st.lat,lng:st.lng}
@@ -107,9 +111,9 @@ export default function App(){
     <button onClick={()=>{setView('menu');setSheet(true)}}>{icon('M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2')}السلة{count>0&&<em>{count.toLocaleString('en-US')}</em>}</button>
     <a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" className="wa-ico"><path d={siWhatsapp.path}/></svg>واتساب</a>
   </nav>
-  if(view==='home')return <><Landing closed={!openNow} later={canOrder} temp={openAtTime(serverNow())} openAt={hour12(S.openHour)} go={(v,m,i)=>{if(m)setMode(m);setView(v);if(i&&canOrder&&!i.soldOut)addItem(i)}}/>{tabs}</>
+  if(view==='home')return <><Landing closed={!openNow} later={canOrder} temp={openAtTime(Date.now()+skew)} openAt={hour12(S.openHour)} go={(v,m,i)=>{if(m)setMode(m);setView(v);if(i&&canOrder&&!i.soldOut)addItem(i)}}/>{tabs}</>
   if(view==='status'&&cur)return <Status o={cur} onHome={home} onMenu={()=>setView('menu')} onReorder={()=>reorder(cur)} onPay={ref=>pay(cur,ref)} advance={()=>advance(cur.id)}/>
-  if(view==='checkout'&&lines.length)return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={canOrder} openNow={openNow} now={serverNow()} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
+  if(view==='checkout'&&lines.length)return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={canOrder} openNow={openNow} now={Date.now()+skew} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
 
   const term=q.trim()
   const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و')
