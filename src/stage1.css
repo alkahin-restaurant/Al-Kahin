@@ -55,3 +55,11 @@
 #root .paynote{background:#fff3c4;color:#1d1d1f;border-radius:12px;padding:12px;font-weight:800}
 #root .paynote b{font-size:1.4rem;margin-inline-start:6px}
 #root .refno{font-size:1.5rem;font-weight:800}
+
+/* زر الرجوع للرئيسية */
+.top .lead{display:flex;align-items:center;gap:10px;margin-inline-end:auto}
+.top .gohome{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border:1.5px solid currentColor;border-radius:99px;background:none;color:inherit;font:700 14px Almarai,sans-serif}
+.top .gohome svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5}
+[dir=ltr] .top .gohome svg{transform:scaleX(-1)}
+.top{gap:8px}
+@media(max-width:430px){.top .lead .brand b{display:none}}

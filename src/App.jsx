@@ -35,8 +35,9 @@ const keyOf=(id,opts=[])=>JSON.stringify([id,[...opts].sort()])
 const hour12=h=>(h%12||12).toLocaleString('en-US')+(h<12?' صباحا':' مساء')
 
 export function Header({onOrder,onHome,onCart,count}){return <header className="top">
-  <button className="brand" onClick={onHome}><span className="logo"><img src={S.logo} alt=""/></span><b>{S.name}</b></button>
-  <LangBtn/>{onCart&&<button className="hcart" onClick={onCart} aria-label="السلة">🛒 {count||''}</button>}<button className="pill" onClick={onOrder}>اطلب الآن</button>
+  <div className="lead"><button className="gohome" onClick={onHome}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>الرئيسية</button>
+  <button className="brand" onClick={onHome}><span className="logo"><img src={S.logo} alt=""/></span><b>{S.name}</b></button></div>
+  <LangBtn/>{onCart?<button className="hcart" onClick={onCart} aria-label="السلة">🛒 {count||''}</button>:<button className="pill" onClick={onOrder}>اطلب الآن</button>}
 </header>}
 
 export default function App(){
