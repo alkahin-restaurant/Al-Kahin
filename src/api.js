@@ -9,7 +9,8 @@ export const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim()
 export const why = e => e?.name === 'TypeError' ? 'ما قدرنا نوصل لـ Supabase (النت، أو المشروع متوقف، أو الرابط غلط).' : `السيرفر رفض (${e?.detail || e?.message}).`
 const fail = (r, j) => Object.assign(new Error(j?.message || r.status), { status: r.status, detail: [r.status, j?.code, j?.message].filter(Boolean).join(' · ') })
 export const online = !!(SB_URL && KEY)
-const H = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }
+// مفتاح anon القديم بيتبعت كمان في Authorization. مفتاح publishable الجديد (sb_) بيتبعت في apikey بس
+const H = { apikey: KEY, ...(!KEY.startsWith('sb_') && { Authorization: 'Bearer ' + KEY }), 'Content-Type': 'application/json' }
 const get = async p => { const r = await fetch(SB_URL + '/rest/v1/' + p, { headers: H }); if (!r.ok) throw fail(r, await r.json().catch(() => null)); return r.json() }
 const rpc = async (n, b) => { const r = await fetch(SB_URL + '/rest/v1/rpc/' + n, { method: 'POST', headers: H, body: JSON.stringify(b) })
   const j = await r.json().catch(() => null); if (!r.ok) throw fail(r, j); return j }
