@@ -38,7 +38,7 @@ const WA = {
   cancelled: 'نعتذر، تم إلغاء طلبك.',
   delivered: 'شكرا لطلبك! قيّم أكلك من الرابط.',
 }
-const intl = p => { const d = p.replace(/\D/g, ''); return d.startsWith('00') ? d.slice(2) : d.startsWith('0') ? '249' + d.slice(1) : d }
+const intl = p => { const d = p.replace(/\D/g, ''); return d.startsWith('00') ? d.slice(2) : d.startsWith('0') ? '249' + d.slice(1) : /^[19]\d{8}$/.test(d) ? '249' + d : d }
 const waText = o => o.scheduled && o.status === 'confirmed' ? `تم تأكيد طلبك لوقت ${whenLabel(o.scheduled)}.` : o.payment === 'bankak' && !o.pickup && o.status === 'out_for_delivery' ? 'طلبك في الطريق ليك.' : o.pickup && o.status === 'out_for_delivery' ? 'طلبك جاهز، تعال استلمه.' : o.pickup && o.status === 'confirmed' ? 'تم تأكيد طلبك.' : WA[o.status]
 const track = o => o.token ? `${location.origin}${location.pathname}#order-${o.token}` : ''
 const waUrl = (o, text) => `https://wa.me/${intl(o.phone)}?text=${encodeURIComponent(`${S.name}: طلب رقم ${o.id}\n${text}`)}`
@@ -144,7 +144,12 @@ function Board({ onOut }) {
     await load(); setBusy(null)
   }
   const move = async (o, to) => {
-    if (to === 'cancelled' && !confirm(`تلغي الطلب رقم ${o.id}؟`)) return
+    if (to === 'cancelled') {
+      // تنبيه القروش: لو الزبون حوّل ببنكك لازم يتردّوا ليه
+      const money = o.payment !== 'bankak' ? '' : o.paid ? `\nالزبون دفع ${fmt(o.total)} ببنكك. لازم ترجّع ليه القروش.`
+        : o.ref ? '\nالزبون رسل رقم عملية. اتأكد من كشف الحساب، ولو القروش وصلت رجّعها ليه.' : ''
+      if (!confirm(`تلغي الطلب رقم ${o.id}؟${money}`)) return
+    }
     await run(o, () => setStatus(o, to), e => e.message === 'changed' ? 'الطلب اتغيّر من جهاز تاني. شوف حالته الجديدة.' : 'ما اتحفظ التغيير. جرّب تاني.')
     // في التلفون ننتقل مع الطلب، عشان زر الواتساب يكون قدام الكاشير
     const col = COLS.find(c => c.statuses.includes(to)); if (col) setTab(col.key)
@@ -240,7 +245,8 @@ function Board({ onOut }) {
             <ul className="adm-done">{done.map(o => <li key={o.id} className={o.status}>
               <b className="tk-no">#{idOf(o)}</b>
               <div className="who"><b>{o.name}</b><small>{o.items.map(i => `${i.q}× ${i.name}`).join('، ')}</small>
-                {o.status === 'delivered' && o.rider_id && <small>المندوب {team.riders.find(r => r.user_id === o.rider_id)?.name}{o.payment !== 'bankak' && o.cash != null && o.cash !== o.total && <em>، استلم {fmt(o.cash)}</em>}</small>}</div>
+                {o.status === 'delivered' && o.rider_id && <small>المندوب {team.riders.find(r => r.user_id === o.rider_id)?.name}{o.payment !== 'bankak' && o.cash != null && o.cash !== o.total && <em>، استلم {fmt(o.cash)}</em>}</small>}
+                {o.status === 'cancelled' && o.paid && <small><em>دفع ببنكك: رجّع ليه {fmt(o.total)}</em></small>}</div>
               <span className={'tag ' + (o.status === 'cancelled' ? 'unpaid' : o.payment === 'bankak' ? 'paid' : 'cash')}>{o.status === 'cancelled' ? 'ملغي' : o.payment === 'bankak' ? 'بنكك' : 'كاش'}</span>
               <b className="amount">{fmt(o.total)}</b>
               <div className="tk-more">

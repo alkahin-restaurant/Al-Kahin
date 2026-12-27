@@ -1,4 +1,4 @@
-import {useState,useMemo,useEffect} from 'react'
+import {useState,useMemo,useEffect,useRef} from 'react'
 import {settings as S} from './settings'
 import {categories,items,applyMenu} from './menu'
 import {online,DEMO_KEY,demoRatings,loyalty,REWARD_EVERY,loadAll,placeOrder,getOrder,submitPayment,ERR,why} from './api'
@@ -19,6 +19,9 @@ const OPP={'بدون شطة':'زيادة شطة','زيادة شطة':'بدون �
 const WATER='مياه معدنية'
 const chipsFor=l=>l.name===WATER?['باردة']:CHIPS[categories.find(c=>c.id===l.cat)?.name]||['بدون بصل','بدون شطة']
 const fmt=n=>n.toLocaleString('en-US')+' '+S.currency
+// أرقام الكيبورد العربي بتتحول لأرقام عادية، وعلامات الاتجاه المخفية (من نسخ الرقم) بتتشال
+const latin=s=>s.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g,'')
+const TRACK=/^#order-([0-9a-f-]{36})$/i
 const KEY='kahin_customer'
 const OKEY='kahin_orders'
 const loadOrders=()=>{try{return JSON.parse(localStorage.getItem(OKEY)||'[]')}catch{return[]}}
@@ -64,15 +67,23 @@ export default function App(){
   const [orders,setOrders]=useState(loadOrders)
   useEffect(()=>{const sync=e=>{if(e.key===OKEY)setOrders(loadOrders())};addEventListener('storage',sync);return()=>removeEventListener('storage',sync)},[])
   useEffect(()=>{const m=location.hash.match(/^#order-(\d+)$/);if(m){const o=orders.find(x=>x.id===+m[1]);if(o){setOrder(o);setView('status')}}},[])
-  useEffect(()=>{const m=location.hash.match(/^#order-([0-9a-f-]{36})$/i);if(!m||!online)return
-    getOrder(m[1]).then(r=>{if(!r)return;const o={id:r.id,token:m[1],status:stepOf(r)??0,...payOf(r),pickup:r.pickup,rated:r.rated,cancelled:r.status==='cancelled',at:Date.parse(r.created_at),name:r.name,fee:r.fee,total:r.total,items:r.items}
-      setOrders(p=>p.some(x=>x.id===o.id)?p:[o,...p]);setOrder(o);setView('status')}).catch(()=>{})},[])
+  // رابط التتبع: لو الطلب محفوظ في الجهاز نعرضه طوالي (حتى لو النت قاطع)، وإلا نجيبه ونوري الزبون الحاصل
+  const [link,setLink]=useState(()=>{const m=location.hash.match(TRACK);return m&&online&&!loadOrders().some(o=>o.token===m[1])?{token:m[1],state:'loading'}:null})
+  const linkLive=useRef(true)
+  const openLink=token=>{linkLive.current=true;setLink({token,state:'loading'})
+    getOrder(token).then(r=>{if(!linkLive.current)return;if(!r){setLink({token,state:'missing'});return}
+      const o={id:r.id,token,status:stepOf(r)??0,...payOf(r),pickup:r.pickup,rated:r.rated,cancelled:r.status==='cancelled',at:Date.parse(r.created_at),name:r.name,fee:r.fee,total:r.total,items:r.items}
+      setOrders(p=>p.some(x=>x.id===o.id)?p:[o,...p]);setOrder(o);setView('status');setLink(null)})
+    .catch(()=>{if(linkLive.current)setLink({token,state:'failed'})})}
+  const closeLink=()=>{linkLive.current=false;setLink(null);setView('home')}
+  useEffect(()=>{const m=location.hash.match(TRACK);if(!m)return
+    const o=orders.find(x=>x.token===m[1]);if(o){setOrder(o);setView('status')}else if(online)openLink(m[1])},[])
   useEffect(()=>{if(view!=='status'||!online||!order?.token)return
     const tick=()=>getOrder(order.token).then(r=>{if(!r)return;setOrders(p=>{const all=p.map(o=>o.id===order.id?{...o,...payOf(r),status:stepOf(r)??o.status,rated:r.rated,cancelled:r.status==='cancelled',total:r.total}:o);saveOrders(all);return all})}).catch(()=>{})
     tick();const t=setInterval(tick,10000);return()=>clearInterval(t)},[view,order?.token])
   useEffect(()=>{if(history.state?.v===view)return;view==='home'?history.replaceState(null,''):history.pushState({v:view},'')},[view])
   useEffect(()=>{const pop=e=>setView(e.state?.v||'home');addEventListener('popstate',pop);return()=>removeEventListener('popstate',pop)},[])
-  useEffect(()=>{try{if(view==='status'&&order)history.replaceState(history.state,'','#order-'+(order.token||order.id));else if(location.hash.startsWith('#order-'))history.replaceState(history.state,'',location.pathname+location.search)}catch{}},[view,order])
+  useEffect(()=>{try{if(view==='status'&&order)history.replaceState(history.state,'','#order-'+(order.token||order.id));else if(!link&&location.hash.startsWith('#order-'))history.replaceState(history.state,'',location.pathname+location.search)}catch{}},[view,order,link])
   useEffect(()=>{window.scrollTo(0,0)},[view])
   const lines=useMemo(()=>Object.entries(cart).flatMap(([key,q])=>{const [id,names]=JSON.parse(key),i=items.find(x=>x.id===id);if(!i)return[]
     const ch=(i.options||[]).filter(o=>names.includes(o.name)),opts=ch.map(o=>o.name)
@@ -108,6 +119,12 @@ export default function App(){
     <button onClick={()=>{setView('menu');setSheet(true)}}>{icon('M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2')}السلة{count>0&&<em>{count.toLocaleString('en-US')}</em>}</button>
     <a href={`https://wa.me/${S.whatsapp}`} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" className="wa-ico"><path d={siWhatsapp.path}/></svg>واتساب</a>
   </nav>
+  if(link)return <><Header onOrder={()=>{closeLink();setView('menu')}} onHome={closeLink}/><div className="page">
+    <h1 className="ph">متابعة الطلب</h1>
+    {link.state==='loading'?<p className="stnote" role="status">جاري تحميل طلبك…</p>:<p className="feebox bad" role="alert">{link.state==='missing'?'ما لقينا الطلب ده.':'ما قدرنا نحمّل طلبك. اتأكد من النت.'}</p>}
+    {link.state==='failed'&&<button className="cta" onClick={()=>openLink(link.token)}>حاول تاني</button>}
+    <button className="ghost" style={{marginTop:10}} onClick={closeLink}>الرئيسية</button>
+  </div></>
   if(view==='home')return <><Landing closed={!openNow} later={canOrder} temp={openAtTime(serverNow())} openAt={hour12(S.openHour)} go={(v,m,i)=>{if(m)setMode(m);setView(v);if(i&&canOrder&&!i.soldOut)addItem(i)}}/>{tabs}</>
   if(view==='status'&&cur)return <Status o={cur} onHome={home} onMenu={()=>setView('menu')} onReorder={()=>reorder(cur)} onPay={ref=>pay(cur,ref)} advance={()=>advance(cur.id)}/>
   if(view==='checkout'&&lines.length)return <Checkout mode={mode} setMode={setMode} lines={lines} sub={sub} open={canOrder} openNow={openNow} now={serverNow()} onHome={home} onBack={()=>setView('menu')} onSend={place}/>
@@ -184,24 +201,28 @@ function Checkout({mode,setMode,lines,sub,open,openNow,now,onBack,onSend,onHome}
   const at=!sched?null:!slot?times[0]:times.includes(slot)?slot:null
   const bankak=!!S.bankak.account
   const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}})()
-  const [f,setF]=useState({name:saved?.name||'',phone:saved?.phone||'',addr:saved?.addr||'',note:''})
+  const [f,setF]=useState({name:saved?.name||'',phone:latin(saved?.phone||''),addr:saved?.addr||'',note:''})
   const [loc,setLoc]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState('')
   const set=k=>e=>setF({...f,[k]:e.target.value})
   const [points,setPoints]=useState(null), phone=f.phone.replace(/\s/g,'')
+  const okPhone=/^\+?\d{9,14}$/.test(phone), [left,setLeft]=useState(false)
+  // رقم سوداني مكتوب بدون الصفر (9 خانات) نضيف ليه الصفر قبل الإرسال
+  const fullPhone=/^[19]\d{8}$/.test(phone)?'0'+phone:phone
   useEffect(()=>{setPoints(null);if(!/^\+?\d{9,14}$/.test(phone))return;let alive=true
     const t=setTimeout(()=>loyalty(phone).then(n=>alive&&setPoints(n)).catch(()=>{}),600);return()=>{alive=false;clearTimeout(t)}},[phone])
   const fee=pickup?{ok:true,fee:0}:loc?calcFee(loc):null, feeOk=fee?.ok, total=sub+(feeOk?fee.fee:0)
-  const ok=!busy&&open&&(!sched||at)&&f.name.trim()&&/^\+?\d{9,14}$/.test(f.phone.replace(/\s/g,''))&&feeOk
+  const ok=!busy&&open&&(!sched||at)&&f.name.trim()&&okPhone&&feeOk
   const send=async()=>{try{localStorage.setItem(KEY,JSON.stringify({name:f.name,phone:f.phone,addr:f.addr}))}catch{}
     setBusy(true);setErr('')
-    try{await onSend({id:Math.floor(1000+Math.random()*9000),...f,pickup,loc:pickup?null:loc,fee:fee.fee,total,payment:bankak?payment:'cash',scheduled:at})}
+    try{await onSend({id:Math.floor(1000+Math.random()*9000),...f,phone:fullPhone,pickup,loc:pickup?null:loc,fee:fee.fee,total,payment:bankak?payment:'cash',scheduled:at})}
     catch(e){console.error(e);setErr(ERR[e.message]||'ما قدرنا نرسل الطلب. '+why(e));setBusy(false)}}
   return <><Header onOrder={onBack} onHome={onHome}/><div className="page">
     <button className="back" onClick={onBack}>رجوع للمنيو</button>
     <h1 className="ph">إتمام الطلب</h1>
     <div className="box"><h2>بياناتك</h2>
       <label>الاسم<input value={f.name} onChange={set('name')} autoComplete="name"/></label>
-      <label>رقم الهاتف<input value={f.phone} onChange={set('phone')} inputMode="tel" dir="ltr" placeholder="09XXXXXXXX" autoComplete="tel"/></label>
+      <label>رقم الهاتف<input value={f.phone} onChange={e=>setF({...f,phone:latin(e.target.value)})} onBlur={()=>setLeft(true)} inputMode="tel" dir="ltr" placeholder="09XXXXXXXX" autoComplete="tel"/></label>
+      {left&&phone&&!okPhone&&<p className="feebox bad">رقم الهاتف غير صحيح. مثال: 0912345678</p>}
       {points>0&&<p className="hint ok">🎁 عندك {points.toLocaleString('en-US')} {points>10||points<3?'طلب':'طلبات'}. كل {REWARD_EVERY.toLocaleString('en-US')} طلبات ليك هدية.</p>}
       {saved&&<p className="hint ok">رجّعنا بياناتك من المرة الفاتت.</p>}</div>
     <div className="modepick">{[['delivery','🛵 توصيل'],['pickup','🛍️ استلام']].map(([k,n])=><button key={k} className={mode===k?'on':''} onClick={()=>{if(k!==mode){setMode(k);setLoc(null)}}}>{n}</button>)}</div>

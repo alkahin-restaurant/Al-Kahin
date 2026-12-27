@@ -149,7 +149,13 @@ const D=`اطلب الآن=Order now
 الوقت المختار ما متاح. اختار وقت تاني=That time is not available. Pick another.
 رقم العملية غير صحيح=Invalid transaction number.
 رقم العملية ده مستعمل قبل كده=This transaction number was already used.
-إغلاق=Close`
+إغلاق=Close
+متابعة الطلب=Track your order
+جاري تحميل طلبك=Loading your order…
+ما لقينا الطلب ده=We could not find this order.
+ما قدرنا نحمّل طلبك. اتأكد من النت=Could not load your order. Check your connection.
+حاول تاني=Try again
+رقم الهاتف غير صحيح. مثال: 0912345678=Invalid phone number. Example: 0912345678`
 const key=s=>s.trim().replace(/[).:؟!… ]+$/,'')
 const EN=Object.fromEntries(D.split('\n').map(l=>l.split('=')))
 // الترجمة بالاسم، ما برقم الصنف

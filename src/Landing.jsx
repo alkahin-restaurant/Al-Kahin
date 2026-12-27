@@ -83,7 +83,7 @@ export default function Landing({ go, closed, later, temp, openAt }) {
     {closed&&<div className="ed-closed" role="status">{en?(temp?'We are closed for now':`We are closed · We open at ${openAt.split(' ')[0]} AM`):(temp?'المطعم مقفول مؤقتا':`المطعم مقفول الآن · بنفتح الساعة ${openAt}`)}{later&&!temp&&<> · {en?'Order for later':'احجز طلبك لوقت لاحق'}</>}</div>}
     <main>
       <section className="ed-hero v3-hero" id="home">
-        <div className="ed-hero-image">{S.heroVideo?<video src={S.heroVideo} autoPlay muted loop playsInline/>:<Photo item={heroItem}/>}</div><div className="ed-hero-shape" />
+        <div className="ed-hero-image">{S.heroVideo?<video src={S.heroVideo} autoPlay muted loop playsInline/>:heroItem&&<Photo item={heroItem}/>}</div><div className="ed-hero-shape" />
         <div className="ed-hero-content"><p className="ed-kicker"><i />{t.label}</p><h1>{t.line1}<br/><em>{t.line2}</em></h1><p className="ed-hero-desc">{t.desc}</p><div className="ed-hero-buttons"><button className="ed-primary" onClick={()=>go('menu')}>{t.browse}</button><button className="ed-outline" onClick={()=>go('menu','pickup')}>{t.pickup}</button></div><div className="ed-hero-bottom"><span>{t.scroll}</span></div></div>
         
       </section>
